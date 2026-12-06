@@ -1,3 +1,13 @@
+# 0.14.0 to 0.14.1
+
+Pin Horizon 0.22.0 (`3da00e7e9febc2589bf1df54471c2a5adca68104`) and
+ordinary Signal 0.13.1 (`86ef2f7d7b5e3f84365c6c2d322b29fc4154b187`).
+An actualized owner deployment carries optional `Headroom.{ Low High }`
+inside its authored Horizon definition, both in Datom and in the portable
+Signal archive. The owner schema and generated contract are unchanged.
+Move the daemon and both clients together before submitting Headroom.
+This is not a Lojix store migration.
+
 # 0.12.1 to 0.14.0
 
 Pin the paired Horizon 0.19.0 release and canonical ordinary Signal 0.13.0 producer. Their

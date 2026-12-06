@@ -272,6 +272,21 @@ fn a_git_server_capability_crosses_archive_and_datom() {
 }
 
 #[cfg(feature = "datom")]
+#[test]
+fn headroom_in_an_actualized_deployment_crosses_archive_and_datom() {
+    let mut definition = minimal_horizon_definition();
+    definition.horizon_configuration.generic_nodes[0]
+        .capabilities
+        .push(horizon_lib::NodeCapability::Headroom(
+            horizon_lib::Headroom {
+                low_watermark: 8,
+                high_watermark: 21,
+            },
+        ));
+    assert_deployment_crosses_archive_and_datom(definition);
+}
+
+#[cfg(feature = "datom")]
 fn assert_deployment_crosses_archive_and_datom(definition: horizon_lib::HorizonDefinition) {
     use datom_codec::{Actualizing, Budget, Datomizable, Potential};
     use protos::{Protosizable, ReaderBudget, Textualizable};

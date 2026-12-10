@@ -1,3 +1,19 @@
+# 0.14.1 to 0.14.2
+
+Pin Horizon 0.23.1 (`86bbd2134d5551308582b80f21e2159e8c7e3f01`) and ordinary
+Signal 0.13.2 (`e6c6f8b11b6f7aae7f6edc317210f8ee92891706`). An actualized owner
+deployment can carry a node's `MemoryCeiling`, `BatteryCare` and
+`MediaCenter`, and a user's `NexusDevelopment`, inside its authored Horizon
+definition, in Datom and in the portable Signal archive. The owner schema and
+generated contract are unchanged. Move the daemon and both clients together
+before submitting one of them. This is not a Lojix store migration.
+
+The flake builds from build-base: the committed `Cargo.nix` and
+`crate-hashes.json`, build-base's nixpkgs and toolchain, and one bare input.
+`checks.default` holds the tests under `default` and `datom` (compiled by
+clippy-driver under `-D warnings`), `test-default`, `doc`, `fmt`, `cargo-nix`
+and the two law checks. `rust-toolchain.toml` is gone.
+
 # 0.14.0 to 0.14.1
 
 Pin Horizon 0.22.0 (`3da00e7e9febc2589bf1df54471c2a5adca68104`) and

@@ -494,3 +494,47 @@ fn a_deploy_refusal_renders_its_reason_in_datom() {
         .expect("restore deploy refusal");
     assert_eq!(restored, response);
 }
+
+#[cfg(feature = "datom")]
+#[test]
+fn horizon_0_23_capabilities_cross_archive_and_datom() {
+    let mut definition = minimal_horizon_definition();
+    definition.horizon_configuration.generic_nodes[0]
+        .capabilities
+        .extend([
+            horizon_lib::NodeCapability::MemoryCeiling(horizon_lib::MemoryCeiling {
+                user_share: 60,
+                system_share: 20,
+            }),
+            horizon_lib::NodeCapability::BatteryCare(horizon_lib::BatteryCare {
+                resume: 75,
+                limit: 80,
+                full_every: 30,
+            }),
+            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter {
+                media_center_startup: horizon_lib::MediaCenterStartup::ByHand,
+            }),
+        ]);
+    definition.cluster_definition.users = vec![horizon_lib::UserDefinition {
+        user_name: "li".into(),
+        user_role: horizon_lib::UserRole::Code,
+        magnitude: horizon_lib::Magnitude::Max,
+        keyboard: horizon_lib::Keyboard::Colemak,
+        style: horizon_lib::Style::Emacs,
+        github_id_option: Some("li".into()),
+        boolean_option: Some(true),
+        user_pub_key_vector: vec![horizon_lib::UserPubKey {
+            node_name: "opencode-test".into(),
+            ssh_pub_key: "AAAAuser".into(),
+            keygrip: "keygrip".into(),
+            user_capability_vector: vec![
+                horizon_lib::UserCapability::AgentStack,
+                horizon_lib::UserCapability::NexusDevelopment,
+            ],
+        }],
+        editor_option: Some(horizon_lib::Editor::Emacs),
+        text_size_option: Some(horizon_lib::TextSize::Large),
+        synchronization_vector: Vec::new(),
+    }];
+    assert_deployment_crosses_archive_and_datom(definition);
+}

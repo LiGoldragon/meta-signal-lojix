@@ -1,3 +1,26 @@
+# 0.17.2 to 0.18.0
+
+Lojix 0.30 runs systemctl, runuser and nix-env on a target only at the paths
+the owner configures, and reads a system closure's Homes at a configured
+path (j24k part 2). The ordinary Signal dependency moves to 0.17.0
+(`dc3b2d5813b32f055ba33ca768cb264bc117d7cd`), which carries the Home reports.
+
+- `TargetToolSetting` gains `Systemctl.SystemctlPath`, `Runuser.RunuserPath`
+  and `NixEnv.NixEnvPath`, appended; `TargetTools` gains the three options,
+  appended, in that order. Its archived layout changes: a store that keeps
+  the 0.17 `TargetTools` carries it to the new layout on open, the three new
+  tools unset.
+- New owner operations, appended after `ReadTargetTools`:
+  `SetTargetLayout.TargetLayout` answered by `TargetLayoutSet.TargetLayout`,
+  and `ReadTargetLayout` answered by `TargetLayoutRead.TargetLayout`.
+  `TargetLayout.{ Option<HomeActivationsPath> }` is the path of
+  `home-activations.datom` relative to a system closure's toplevel; a set
+  replaces the whole layout.
+- `TargetLayoutRejected.TargetLayoutRejectionReason`, `[ StoreUnwritable
+  StoreUnreadable ]`, is appended after `TargetToolsRejected`.
+
+This changes the wire; the daemon and both clients move together.
+
 # 0.17.1 to 0.17.2
 
 This release moves only its pins: ordinary Signal to 0.16.2 (`1a259fa2`),

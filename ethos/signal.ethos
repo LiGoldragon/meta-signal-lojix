@@ -11,7 +11,9 @@ Signal
   Test.TestRequest
   Unpin.UnpinRequest
   SetTargetTool.TargetToolSetting
-  ReadTargetTools ]
+  ReadTargetTools
+  SetTargetLayout.TargetLayout
+  ReadTargetLayout ]
 
 [ Configured.ConfigurationReceipt
   ConfigurationReversed.ConfigurationReceipt
@@ -22,6 +24,8 @@ Signal
   Unpinned.AppliedUnpin
   TargetToolSet.TargetTools
   TargetToolsRead.TargetTools
+  TargetLayoutSet.TargetLayout
+  TargetLayoutRead.TargetLayout
   ConfigurationRejected.ConfigurationRejection
   PinRejected.RejectedPin
   DeployRejected.RejectedDeploy
@@ -30,12 +34,13 @@ Signal
   UnpinRejected.RejectedUnpin
   DeployTerminal.DeploymentRecord
   RetireRejected.RejectedRetire
-  TargetToolsRejected.TargetToolsRejectionReason ]
+  TargetToolsRejected.TargetToolsRejectionReason
+  TargetLayoutRejected.TargetLayoutRejectionReason ]
 
 [ UserEnvironmentDeployment.{ ClusterName NodeName UserName ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend UserEnvironmentAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
   HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
   ActualizedDeploySubmission.{ DeploySubmission Option<HorizonDefinition> }
-  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools ]
+  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools SetTargetLayout.TargetLayout ReadTargetLayout ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
   NodeSelection.[ All Nodes.⟦NodeName⟧ ]
@@ -71,6 +76,12 @@ Signal
   LoginctlPath.String
   SystemdRunPath.String
   BashPath.String
-  TargetToolSetting.[ Loginctl.LoginctlPath SystemdRun.SystemdRunPath Bash.BashPath ]
-  TargetTools.{ Option<LoginctlPath> Option<SystemdRunPath> Option<BashPath> }
-  TargetToolsRejectionReason.[ StoreUnwritable StoreUnreadable ] ]
+  SystemctlPath.String
+  RunuserPath.String
+  NixEnvPath.String
+  TargetToolSetting.[ Loginctl.LoginctlPath SystemdRun.SystemdRunPath Bash.BashPath Systemctl.SystemctlPath Runuser.RunuserPath NixEnv.NixEnvPath ]
+  TargetTools.{ Option<LoginctlPath> Option<SystemdRunPath> Option<BashPath> Option<SystemctlPath> Option<RunuserPath> Option<NixEnvPath> }
+  TargetToolsRejectionReason.[ StoreUnwritable StoreUnreadable ]
+  HomeActivationsPath.String
+  TargetLayout.{ Option<HomeActivationsPath> }
+  TargetLayoutRejectionReason.[ StoreUnwritable StoreUnreadable ] ]

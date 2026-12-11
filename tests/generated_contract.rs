@@ -236,6 +236,9 @@ fn target_tool_operations_preserve_unusual_paths_and_absent_tools() {
             "/opt/custom/systemd-run".into(),
         )),
         bash_path_option: None,
+        systemctl_path_option: None,
+        runuser_path_option: None,
+        nix_env_path_option: None,
     });
     let bytes = output.signalize().expect("signalize target-tool output");
     assert_eq!(
@@ -683,7 +686,38 @@ fn configuration_receipt() -> signal_lojix::ConfigurationReceipt {
     }
 }
 
-/// Every output, in the order of the contract: the seven that answer the
+fn target_tools() -> meta_signal_lojix::TargetTools {
+    meta_signal_lojix::TargetTools {
+        loginctl_path_option: Some(meta_signal_lojix::LoginctlPath(
+            "/run/current-system/sw/bin/loginctl".into(),
+        )),
+        systemd_run_path_option: Some(meta_signal_lojix::SystemdRunPath(
+            "/run/current-system/sw/bin/systemd-run".into(),
+        )),
+        bash_path_option: Some(meta_signal_lojix::BashPath(
+            "/run/current-system/sw/bin/bash".into(),
+        )),
+        systemctl_path_option: Some(meta_signal_lojix::SystemctlPath(
+            "/run/current-system/sw/bin/systemctl".into(),
+        )),
+        runuser_path_option: Some(meta_signal_lojix::RunuserPath(
+            "/run/current-system/sw/bin/runuser".into(),
+        )),
+        nix_env_path_option: Some(meta_signal_lojix::NixEnvPath(
+            "/run/current-system/sw/bin/nix-env".into(),
+        )),
+    }
+}
+
+fn target_layout() -> meta_signal_lojix::TargetLayout {
+    meta_signal_lojix::TargetLayout {
+        home_activations_path_option: Some(meta_signal_lojix::HomeActivationsPath(
+            "home-activations.datom".into(),
+        )),
+    }
+}
+
+/// Every output, in the order of the contract: the eleven that answer the
 /// inputs, then the refusals and the reaction.
 fn every_output() -> Vec<(&'static str, Output)> {
     use meta_signal_lojix::{
@@ -702,6 +736,13 @@ fn every_output() -> Vec<(&'static str, Output)> {
         ("DeployAccepted", Output::DeployAccepted(deploy_handle())),
         ("Tested", Output::Tested(accepted_test())),
         ("Unpinned", Output::Unpinned(applied_unpin())),
+        ("TargetToolSet", Output::TargetToolSet(target_tools())),
+        ("TargetToolsRead", Output::TargetToolsRead(target_tools())),
+        ("TargetLayoutSet", Output::TargetLayoutSet(target_layout())),
+        (
+            "TargetLayoutRead",
+            Output::TargetLayoutRead(target_layout()),
+        ),
         (
             "ConfigurationRejected",
             Output::ConfigurationRejected(signal_lojix::ConfigurationRejection {
@@ -753,6 +794,18 @@ fn every_output() -> Vec<(&'static str, Output)> {
                 retire_rejection_reason: RetireRejectionReason::GenerationUnknown,
                 database_marker: marker(),
             })),
+        ),
+        (
+            "TargetToolsRejected",
+            Output::TargetToolsRejected(
+                meta_signal_lojix::TargetToolsRejectionReason::StoreUnwritable,
+            ),
+        ),
+        (
+            "TargetLayoutRejected",
+            Output::TargetLayoutRejected(
+                meta_signal_lojix::TargetLayoutRejectionReason::StoreUnreadable,
+            ),
         ),
     ]
 }
@@ -851,19 +904,22 @@ impl meta_signal_lojix::Answering for AcceptingNexus {
         &self,
         _target_tool_setting: &meta_signal_lojix::TargetToolSetting,
     ) -> Result<meta_signal_lojix::TargetTools, Output> {
-        Ok(meta_signal_lojix::TargetTools {
-            loginctl_path_option: None,
-            systemd_run_path_option: None,
-            bash_path_option: None,
-        })
+        Ok(target_tools())
     }
 
     fn read_target_tools(&self) -> Result<meta_signal_lojix::TargetTools, Output> {
-        Ok(meta_signal_lojix::TargetTools {
-            loginctl_path_option: None,
-            systemd_run_path_option: None,
-            bash_path_option: None,
-        })
+        Ok(target_tools())
+    }
+
+    fn set_target_layout(
+        &self,
+        _target_layout: &meta_signal_lojix::TargetLayout,
+    ) -> Result<meta_signal_lojix::TargetLayout, Output> {
+        Ok(target_layout())
+    }
+
+    fn read_target_layout(&self) -> Result<meta_signal_lojix::TargetLayout, Output> {
+        Ok(target_layout())
     }
 }
 
@@ -891,6 +947,12 @@ fn the_nth_output_answers_the_nth_input() {
             node_name: signal_lojix::NodeName("fixture-node".into()),
             pin_label: signal_lojix::PinLabel("release.candidate".into()),
         }),
+        Input::SetTargetTool(meta_signal_lojix::TargetToolSetting::Bash(
+            meta_signal_lojix::BashPath("/run/current-system/sw/bin/bash".into()),
+        )),
+        Input::ReadTargetTools,
+        Input::SetTargetLayout(target_layout()),
+        Input::ReadTargetLayout,
     ];
     let answers: Vec<Output> = every_output()
         .into_iter()
@@ -1019,5 +1081,184 @@ fn each_refusal_without_a_readable_commit_sequence_carries_no_marker_in_datom() 
             })
             .expect("restore unreadable commit sequence");
         assert_eq!(restored, output);
+    }
+}
+
+#[cfg(feature = "datom")]
+fn assert_target_input_reads_and_prints(text: &str, expected: Input) {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let restored = Potential::<Input>::from(text.to_owned())
+        .actualize(&mut Budget {
+            remaining: 4_096,
+            reader: ReaderBudget::try_from(4_096_usize).unwrap(),
+            depth: 0,
+            maximum_depth: 256,
+        })
+        .expect("read the target input");
+    assert_eq!(restored, expected);
+    assert_eq!(
+        restored.datomize(vec![]).protosize().textualize().trim(),
+        text
+    );
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn each_target_tool_setting_reads_and_prints_by_its_own_name() {
+    use meta_signal_lojix::TargetToolSetting;
+
+    for (text, setting) in [
+        (
+            "SetTargetTool.Loginctl./run/current-system/sw/bin/loginctl",
+            TargetToolSetting::Loginctl(meta_signal_lojix::LoginctlPath(
+                "/run/current-system/sw/bin/loginctl".into(),
+            )),
+        ),
+        (
+            "SetTargetTool.SystemdRun./run/current-system/sw/bin/systemd-run",
+            TargetToolSetting::SystemdRun(meta_signal_lojix::SystemdRunPath(
+                "/run/current-system/sw/bin/systemd-run".into(),
+            )),
+        ),
+        (
+            "SetTargetTool.Bash./run/current-system/sw/bin/bash",
+            TargetToolSetting::Bash(meta_signal_lojix::BashPath(
+                "/run/current-system/sw/bin/bash".into(),
+            )),
+        ),
+        (
+            "SetTargetTool.Systemctl./run/current-system/sw/bin/systemctl",
+            TargetToolSetting::Systemctl(meta_signal_lojix::SystemctlPath(
+                "/run/current-system/sw/bin/systemctl".into(),
+            )),
+        ),
+        (
+            "SetTargetTool.Runuser./run/current-system/sw/bin/runuser",
+            TargetToolSetting::Runuser(meta_signal_lojix::RunuserPath(
+                "/run/current-system/sw/bin/runuser".into(),
+            )),
+        ),
+        (
+            "SetTargetTool.NixEnv./run/current-system/sw/bin/nix-env",
+            TargetToolSetting::NixEnv(meta_signal_lojix::NixEnvPath(
+                "/run/current-system/sw/bin/nix-env".into(),
+            )),
+        ),
+    ] {
+        assert_target_input_reads_and_prints(text, Input::SetTargetTool(setting));
+    }
+}
+
+#[test]
+fn the_target_tool_settings_keep_their_archived_order() {
+    use meta_signal_lojix::TargetToolSetting;
+
+    type ArchiveError = rkyv::rancor::Error;
+    let settings = [
+        TargetToolSetting::Loginctl(meta_signal_lojix::LoginctlPath("a".into())),
+        TargetToolSetting::SystemdRun(meta_signal_lojix::SystemdRunPath("a".into())),
+        TargetToolSetting::Bash(meta_signal_lojix::BashPath("a".into())),
+        TargetToolSetting::Systemctl(meta_signal_lojix::SystemctlPath("a".into())),
+        TargetToolSetting::Runuser(meta_signal_lojix::RunuserPath("a".into())),
+        TargetToolSetting::NixEnv(meta_signal_lojix::NixEnvPath("a".into())),
+    ];
+    for (index, setting) in settings.iter().enumerate() {
+        let bytes = rkyv::to_bytes::<ArchiveError>(setting).expect("archive a target tool setting");
+        let root = bytes.len() - core::mem::size_of::<rkyv::Archived<TargetToolSetting>>();
+        let tag = bytes[root];
+        assert_eq!(tag, index as u8, "{setting:?} keeps its position");
+    }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn the_target_layout_operations_read_and_print_by_their_own_names() {
+    assert_target_input_reads_and_prints(
+        "SetTargetLayout.{ Some.home-activations.datom }",
+        Input::SetTargetLayout(target_layout()),
+    );
+    assert_target_input_reads_and_prints("ReadTargetLayout", Input::ReadTargetLayout);
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn the_target_layout_and_tool_outputs_read_and_print_by_their_own_names() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    for (text, expected) in [
+        (
+            "TargetLayoutRead.{ None }",
+            Output::TargetLayoutRead(meta_signal_lojix::TargetLayout {
+                home_activations_path_option: None,
+            }),
+        ),
+        (
+            "TargetLayoutRejected.StoreUnreadable",
+            Output::TargetLayoutRejected(
+                meta_signal_lojix::TargetLayoutRejectionReason::StoreUnreadable,
+            ),
+        ),
+    ] {
+        let restored = Potential::<Output>::from(text.to_owned())
+            .actualize(&mut Budget {
+                remaining: 4_096,
+                reader: ReaderBudget::try_from(4_096_usize).unwrap(),
+                depth: 0,
+                maximum_depth: 256,
+            })
+            .expect("read the target output");
+        assert_eq!(restored, expected);
+        assert_eq!(
+            restored.datomize(vec![]).protosize().textualize().trim(),
+            text
+        );
+    }
+
+    let all_six = Output::TargetToolsRead(target_tools());
+    let rendered = all_six.clone().datomize(vec![]).protosize().textualize();
+    for name in [
+        "/run/current-system/sw/bin/loginctl",
+        "/run/current-system/sw/bin/systemd-run",
+        "/run/current-system/sw/bin/bash",
+        "/run/current-system/sw/bin/systemctl",
+        "/run/current-system/sw/bin/runuser",
+        "/run/current-system/sw/bin/nix-env",
+    ] {
+        assert!(rendered.contains(name), "{name} is printed: {rendered}");
+    }
+    let restored = Potential::<Output>::from(rendered)
+        .actualize(&mut Budget {
+            remaining: 4_096,
+            reader: ReaderBudget::try_from(4_096_usize).unwrap(),
+            depth: 0,
+            maximum_depth: 256,
+        })
+        .expect("read all six tools back");
+    assert_eq!(restored, all_six);
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn the_target_layout_inputs_are_client_queries_of_their_own() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    for client in [
+        meta_signal_lojix::ClientQuery::SetTargetLayout(target_layout()),
+        meta_signal_lojix::ClientQuery::ReadTargetLayout,
+    ] {
+        let rendered = client.clone().datomize(vec![]).protosize().textualize();
+        let restored = Potential::<meta_signal_lojix::ClientQuery>::from(rendered)
+            .actualize(&mut Budget {
+                remaining: 4_096,
+                reader: ReaderBudget::try_from(4_096_usize).unwrap(),
+                depth: 0,
+                maximum_depth: 256,
+            })
+            .expect("read the client target layout query");
+        assert_eq!(restored, client);
     }
 }

@@ -1,4 +1,7 @@
-use meta_signal_lojix::{Input, Output, PinRejectionReason, PinRequest, RejectedPin};
+use meta_signal_lojix::{
+    Input, MarkedDeployRefusal, MarkedPinRejection, MarkedRetireRejection, MarkedTestRejection,
+    MarkedUnpinRejection, Output, PinRejectionReason, PinRequest, RejectedPin,
+};
 use signal::{ByteViewable, Restorable, Signal, Signalizable};
 use signal_lojix::DatabaseMarker;
 
@@ -196,13 +199,13 @@ fn peer_bytes_restore_typed_query_and_response() {
     let received = Signal::<Input>::from(sent.bytes().to_vec());
     assert_eq!(received.restore().expect("restore query"), query);
 
-    let response = Output::PinRejected(RejectedPin {
+    let response = Output::PinRejected(RejectedPin::Marked(MarkedPinRejection {
         pin_rejection_reason: PinRejectionReason::PinLabelInUse,
         database_marker: DatabaseMarker {
             commit_sequence: signal_lojix::CommitSequence(7),
             state_digest: signal_lojix::StateDigest(13),
         },
-    });
+    }));
     let sent = response.signalize().expect("signalize response");
     let received = Signal::<Output>::from(sent.bytes().to_vec());
     assert_eq!(received.restore().expect("restore response"), response);
@@ -488,13 +491,13 @@ fn a_deploy_refusal_that_names_no_deployment_crosses_peer_bytes() {
         DeployRefusalReason::NoCorrelatedDeployment,
         DeployRefusalReason::DurableWriteFailed,
     ] {
-        let response = Output::DeployRefused(RefusedDeploy {
+        let response = Output::DeployRefused(RefusedDeploy::Marked(MarkedDeployRefusal {
             deploy_refusal_reason,
             database_marker: DatabaseMarker {
                 commit_sequence: signal_lojix::CommitSequence(7),
                 state_digest: signal_lojix::StateDigest(3),
             },
-        });
+        }));
         let sent = response.signalize().expect("signalize deploy refusal");
         let received = Signal::<Output>::from(sent.bytes().to_vec());
         assert_eq!(
@@ -511,13 +514,13 @@ fn a_deploy_refusal_renders_its_reason_in_datom() {
     use meta_signal_lojix::{DeployRefusalReason, RefusedDeploy};
     use protos::{Protosizable, ReaderBudget, Textualizable};
 
-    let response = Output::DeployRefused(RefusedDeploy {
+    let response = Output::DeployRefused(RefusedDeploy::Marked(MarkedDeployRefusal {
         deploy_refusal_reason: DeployRefusalReason::NoCorrelatedDeployment,
         database_marker: DatabaseMarker {
             commit_sequence: signal_lojix::CommitSequence(7),
             state_digest: signal_lojix::StateDigest(3),
         },
-    });
+    }));
     let rendered = response.clone().datomize(vec![]).protosize().textualize();
     assert!(
         rendered.contains("DeployRefused") && rendered.contains("NoCorrelatedDeployment"),
@@ -697,10 +700,10 @@ fn every_output() -> Vec<(&'static str, Output)> {
         ),
         (
             "PinRejected",
-            Output::PinRejected(RejectedPin {
+            Output::PinRejected(RejectedPin::Marked(MarkedPinRejection {
                 pin_rejection_reason: PinRejectionReason::PinLabelInUse,
                 database_marker: marker(),
-            }),
+            })),
         ),
         (
             "DeployRejected",
@@ -710,24 +713,24 @@ fn every_output() -> Vec<(&'static str, Output)> {
         ),
         (
             "DeployRefused",
-            Output::DeployRefused(RefusedDeploy {
+            Output::DeployRefused(RefusedDeploy::Marked(MarkedDeployRefusal {
                 deploy_refusal_reason: DeployRefusalReason::NoCorrelatedDeployment,
                 database_marker: marker(),
-            }),
+            })),
         ),
         (
             "TestRejected",
-            Output::TestRejected(RejectedTest {
+            Output::TestRejected(RejectedTest::Marked(MarkedTestRejection {
                 test_rejection_reason: TestRejectionReason::NodeUnknown,
                 database_marker: marker(),
-            }),
+            })),
         ),
         (
             "UnpinRejected",
-            Output::UnpinRejected(RejectedUnpin {
+            Output::UnpinRejected(RejectedUnpin::Marked(MarkedUnpinRejection {
                 unpin_rejection_reason: UnpinRejectionReason::PinLabelUnknown,
                 database_marker: marker(),
-            }),
+            })),
         ),
         (
             "DeployTerminal",
@@ -735,10 +738,10 @@ fn every_output() -> Vec<(&'static str, Output)> {
         ),
         (
             "RetireRejected",
-            Output::RetireRejected(RejectedRetire {
+            Output::RetireRejected(RejectedRetire::Marked(MarkedRetireRejection {
                 retire_rejection_reason: RetireRejectionReason::GenerationUnknown,
                 database_marker: marker(),
-            }),
+            })),
         ),
     ]
 }
@@ -889,5 +892,67 @@ fn the_nth_output_answers_the_nth_input() {
             expected,
             "the input at position {position} is answered by the output at that position"
         );
+    }
+}
+
+fn unreadable_commit_sequence_refusals() -> [(Output, &'static str); 5] {
+    use meta_signal_lojix::{RefusedDeploy, RejectedRetire, RejectedTest, RejectedUnpin};
+    [
+        (
+            Output::PinRejected(RejectedPin::CommitSequenceUnreadable),
+            "PinRejected.CommitSequenceUnreadable",
+        ),
+        (
+            Output::UnpinRejected(RejectedUnpin::CommitSequenceUnreadable),
+            "UnpinRejected.CommitSequenceUnreadable",
+        ),
+        (
+            Output::RetireRejected(RejectedRetire::CommitSequenceUnreadable),
+            "RetireRejected.CommitSequenceUnreadable",
+        ),
+        (
+            Output::TestRejected(RejectedTest::CommitSequenceUnreadable),
+            "TestRejected.CommitSequenceUnreadable",
+        ),
+        (
+            Output::DeployRefused(RefusedDeploy::CommitSequenceUnreadable),
+            "DeployRefused.CommitSequenceUnreadable",
+        ),
+    ]
+}
+
+#[test]
+fn each_refusal_without_a_readable_commit_sequence_crosses_peer_bytes() {
+    for (output, _) in unreadable_commit_sequence_refusals() {
+        let sent = output
+            .signalize()
+            .expect("signalize unreadable commit sequence");
+        let received = Signal::<Output>::from(sent.bytes().to_vec());
+        assert_eq!(
+            received
+                .restore()
+                .expect("restore unreadable commit sequence"),
+            output
+        );
+    }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn each_refusal_without_a_readable_commit_sequence_carries_no_marker_in_datom() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+    for (output, expected) in unreadable_commit_sequence_refusals() {
+        let rendered = output.clone().datomize(vec![]).protosize().textualize();
+        assert_eq!(rendered.trim(), expected);
+        let restored = Potential::<Output>::from(rendered)
+            .actualize(&mut Budget {
+                remaining: 4_096,
+                reader: ReaderBudget::try_from(4_096_usize).unwrap(),
+                depth: 0,
+                maximum_depth: 256,
+            })
+            .expect("restore unreadable commit sequence");
+        assert_eq!(restored, output);
     }
 }

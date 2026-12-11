@@ -40,15 +40,19 @@ Signal
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
   NodeSelection.[ All Nodes.⟦NodeName⟧ ]
   RetireRejectionReason.[ NodeUnknown GenerationUnknown GenerationPinned InternalError GenerationActive EnvironmentRetirementInFlight ]
-  RejectedTest.{ TestRejectionReason DatabaseMarker }
+  RejectedTest.[ Marked.MarkedTestRejection CommitSequenceUnreadable ]
+  MarkedTestRejection.{ TestRejectionReason DatabaseMarker }
   RejectedDeploy.{ DeploymentRecord }
-  RefusedDeploy.{ DeployRefusalReason DatabaseMarker }
+  RefusedDeploy.[ Marked.MarkedDeployRefusal CommitSequenceUnreadable ]
+  MarkedDeployRefusal.{ DeployRefusalReason DatabaseMarker }
   DeployRefusalReason.[ ContinuationBudgetExhausted NoCorrelatedDeployment DurableWriteFailed ]
   UnpinRejectionReason.[ GenerationNotPinned PinLabelUnknown InternalError NodeUnknown EnvironmentRetirementInFlight ]
   PinRequest.{ ClusterName NodeName GenerationIdentifier PinLabel }
-  RejectedUnpin.{ UnpinRejectionReason DatabaseMarker }
+  RejectedUnpin.[ Marked.MarkedUnpinRejection CommitSequenceUnreadable ]
+  MarkedUnpinRejection.{ UnpinRejectionReason DatabaseMarker }
   TestRequest.[ Run.TestRun Check.QuickCheck ]
-  RejectedPin.{ PinRejectionReason DatabaseMarker }
+  RejectedPin.[ Marked.MarkedPinRejection CommitSequenceUnreadable ]
+  MarkedPinRejection.{ PinRejectionReason DatabaseMarker }
   UnpinRequest.{ ClusterName NodeName PinLabel }
   ExtraSubstituter.{ String String }
   DeployHandle.{ DeploymentIdentifier DatabaseMarker }
@@ -60,7 +64,8 @@ Signal
   AcceptedTest.{ TestRunIdentifier DatabaseMarker }
   AppliedUnpin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   TestRejectionReason.[ SubstrateUnavailable NoTestDefaults ClusterUnknown HostDeclaresNoVmHost LiveNotYetEnabled NodeUnknown VmHostNotDeclaredForNode InternalError ]
-  RejectedRetire.{ RetireRejectionReason DatabaseMarker }
+  RejectedRetire.[ Marked.MarkedRetireRejection CommitSequenceUnreadable ]
+  MarkedRetireRejection.{ RetireRejectionReason DatabaseMarker }
   AppliedRetire.{ GenerationIdentifier GenerationSlot DatabaseMarker }
   TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile }
   LoginctlPath.String

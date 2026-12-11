@@ -1,3 +1,14 @@
+# 0.15.1 to 0.15.2
+
+When the store cannot read the current commit sequence, the reply names no
+marker. Each of `RejectedPin`, `RejectedUnpin`, `RejectedRetire`, `RejectedTest`
+and `RefusedDeploy` is now either `Marked` with its old reason and real marker,
+or `CommitSequenceUnreadable` with no payload. No marker is invented. The
+ordinary Signal dependency moves to its matching marker-refusal release
+(`f61fdace`).
+This changes the wire; all peers move together. No stored record holds one of
+these refusals.
+
 # 0.15.0 to 0.15.1
 
 Owner contract integrates the canonical paired output protocol and adds the configured target-tool operations (`SetTargetTool`/`ReadTargetTools`) with `TargetTools` and `TargetToolsRejected` outputs. Inputs and outputs are generated with the rooted Horizon/signal-lojix imports and vector heads; the paired output order is preserved. The contract remains on Horizon 0.24.0 and the pinned train dependencies. Ordinary 0.14.1 is pinned at `f9d38ea9`. The response discriminants changed; upgrade the owner client and daemon together. An old reader can decode a different variant, not just refuse it.

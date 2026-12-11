@@ -1,3 +1,24 @@
+# 0.14.2 to 0.14.3
+
+The owner sets Lojix's target tools one value at a time and reads them back
+(vision:nexus:0: a value is set on the meta socket one at a time and read back
+there). The tools are the paths of loginctl, systemd-run and bash as the host
+running a command has them.
+
+- `SetTargetTool.TargetToolSetting` sets one tool:
+  `SetTargetTool.Bash./run/current-system/sw/bin/bash`. It is answered by
+  `TargetToolSet.TargetTools`, all three as now stored.
+- `ReadTargetTools` reads them without writing, answered by
+  `TargetToolsRead.TargetTools`.
+- `TargetTools.{ Option<LoginctlPath> Option<SystemdRunPath> Option<BashPath> }`
+  holds each by position. An absent tool is `None`.
+- `TargetToolsRejected.TargetToolsRejectionReason` answers either when the
+  store cannot be written (`StoreUnwritable`) or read (`StoreUnreadable`).
+
+Inputs and outputs are appended, so existing discriminants keep their values.
+`ClientQuery` gains the same two inputs. Signal Lojix moves to 0.13.3, whose
+`DeploymentTerminalReason` names an unset tool. Peers move together.
+
 # 0.14.1 to 0.14.2
 
 Pin Horizon 0.23.1 (`86bbd2134d5551308582b80f21e2159e8c7e3f01`) and ordinary

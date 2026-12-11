@@ -4,6 +4,6 @@
   "git+https://github.com/LiGoldragon/ethos-zero?rev=c2653dd82adbdb1f1f2f654405c6620e0d06fd58#16.0.0": "1rn59mcxqca6jjp7yba8f5ljylrxh8clywyz1kmjnraxgavx528c",
   "git+https://github.com/LiGoldragon/horizon-rs?rev=86bbd2134d5551308582b80f21e2159e8c7e3f01#horizon-lib@0.23.1": "1m8w4g1s6qm47h2d2dsamklny0lmyq3x3j3pfcjfnipb5n9w53rh",
   "git+https://github.com/LiGoldragon/protos?rev=15b41da8f2579e73ead59bc0c2b97529b8ac32d3#0.32.2": "0l6manmxwr9rywvfwcsy3lmvi4kc8apgvwq87ijg77cllxx05za9",
-  "git+https://github.com/LiGoldragon/signal-lojix?rev=e6c6f8b11b6f7aae7f6edc317210f8ee92891706#0.13.2": "1vy9x8lf7wr4ymlwls1r6m93kkvl4fvx72w5829v2pkmamh7jhc4",
+  "git+https://github.com/LiGoldragon/signal-lojix?rev=82aad2a97336b25fbb32237736e4eb32c3b6ce2a#0.13.3": "0p4ab8rawxl8k13ifxlfj1bic5rflwil7y8jmn0mz29qfrjl9f19",
   "git+https://github.com/LiGoldragon/signal?rev=f35460de930943ea1a8a972453ccf3a092a655b5#8.0.0": "0hzn4q7fcrd1c5r3zrr0pcpww9vzcmwq3r97mh76zj9n3hn9wbnp"
 }

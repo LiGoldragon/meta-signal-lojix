@@ -538,3 +538,88 @@ fn horizon_0_23_capabilities_cross_archive_and_datom() {
     }];
     assert_deployment_crosses_archive_and_datom(definition);
 }
+
+fn target_tools() -> meta_signal_lojix::TargetTools {
+    meta_signal_lojix::TargetTools {
+        loginctl_path_option: Some("/run/current-system/sw/bin/loginctl".to_string()),
+        systemd_run_path_option: Some("/run/current-system/sw/bin/systemd-run".to_string()),
+        bash_path_option: None,
+    }
+}
+
+#[test]
+fn target_tool_setting_and_readback_cross_fresh_peer_bytes() {
+    use meta_signal_lojix::{TargetToolSetting, TargetToolsRejectionReason};
+
+    for query in [
+        Query::SetTargetTool(TargetToolSetting::Bash(
+            "/run/current-system/sw/bin/bash".to_string(),
+        )),
+        Query::ReadTargetTools,
+    ] {
+        let sent = query.signalize().expect("signalize target tool query");
+        let received = Signal::<Query>::from(sent.bytes().to_vec());
+        assert_eq!(
+            received.restore().expect("restore target tool query"),
+            query
+        );
+    }
+
+    for response in [
+        Response::TargetToolSet(target_tools()),
+        Response::TargetToolsRead(target_tools()),
+        Response::TargetToolsRejected(TargetToolsRejectionReason::StoreUnwritable),
+        Response::TargetToolsRejected(TargetToolsRejectionReason::StoreUnreadable),
+    ] {
+        let sent = response
+            .signalize()
+            .expect("signalize target tool response");
+        let received = Signal::<Response>::from(sent.bytes().to_vec());
+        assert_eq!(
+            received.restore().expect("restore target tool response"),
+            response
+        );
+    }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn target_tool_text_names_one_value_at_a_time() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let budget = || Budget {
+        remaining: 4_096,
+        reader: ReaderBudget { remaining: 4_096 },
+        depth: 0,
+        maximum_depth: 256,
+    };
+    let setting = Potential::<meta_signal_lojix::ClientQuery>::from(
+        "SetTargetTool.Bash./run/current-system/sw/bin/bash".to_string(),
+    )
+    .actualize(&mut budget())
+    .expect("read one target tool setting");
+    assert_eq!(
+        setting,
+        meta_signal_lojix::ClientQuery::SetTargetTool(meta_signal_lojix::TargetToolSetting::Bash(
+            "/run/current-system/sw/bin/bash".to_string()
+        ))
+    );
+    let reading = Potential::<meta_signal_lojix::ClientQuery>::from("ReadTargetTools".to_string())
+        .actualize(&mut budget())
+        .expect("read the readback request");
+    assert_eq!(reading, meta_signal_lojix::ClientQuery::ReadTargetTools);
+
+    let response = Response::TargetToolsRead(target_tools());
+    let rendered = response.clone().datomize(vec![]).protosize().textualize();
+    assert!(
+        rendered.contains("TargetToolsRead")
+            && rendered.contains("Some./run/current-system/sw/bin/loginctl")
+            && rendered.contains("None"),
+        "the readback names each tool by position, absent ones as None: {rendered}"
+    );
+    let restored = Potential::<Response>::from(rendered)
+        .actualize(&mut budget())
+        .expect("restore the readback");
+    assert_eq!(restored, response);
+}

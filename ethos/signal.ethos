@@ -9,7 +9,9 @@ Signal
   Pin.PinRequest
   Deploy.ActualizedDeploySubmission
   Test.TestRequest
-  Unpin.UnpinRequest ]
+  Unpin.UnpinRequest
+  SetTargetTool.TargetToolSetting
+  ReadTargetTools ]
 
 [ Configured.ConfigurationReceipt
   ConfigurationRejected.ConfigurationRejection
@@ -25,12 +27,15 @@ Signal
   DeployTerminal.DeploymentRecord
   Pinned.AppliedPin
   RetireRejected.RejectedRetire
-  Retired.AppliedRetire ]
+  Retired.AppliedRetire
+  TargetToolSet.TargetTools
+  TargetToolsRead.TargetTools
+  TargetToolsRejected.TargetToolsRejectionReason ]
 
 [ UserEnvironmentDeployment.{ ClusterName NodeName UserName ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend UserEnvironmentAction SourceRevisionPolicy Option<NixBuilderSpec> Vector<ExtraSubstituter> }
   HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> Vector<ExtraSubstituter> }
   ActualizedDeploySubmission.{ DeploySubmission Option<HorizonDefinition> }
-  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest ]
+  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
   NodeSelection.[ All Nodes.Vector<NodeName> ]
@@ -57,4 +62,10 @@ Signal
   TestRejectionReason.[ SubstrateUnavailable NoTestDefaults ClusterUnknown HostDeclaresNoVmHost LiveNotYetEnabled NodeUnknown VmHostNotDeclaredForNode InternalError ]
   RejectedRetire.{ RetireRejectionReason DatabaseMarker }
   AppliedRetire.{ GenerationIdentifier GenerationSlot DatabaseMarker }
-  TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile } ]
+  TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile }
+  LoginctlPath.String
+  SystemdRunPath.String
+  BashPath.String
+  TargetToolSetting.[ Loginctl.LoginctlPath SystemdRun.SystemdRunPath Bash.BashPath ]
+  TargetTools.{ Option<LoginctlPath> Option<SystemdRunPath> Option<BashPath> }
+  TargetToolsRejectionReason.[ StoreUnwritable StoreUnreadable ] ]

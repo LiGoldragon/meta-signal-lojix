@@ -55,6 +55,8 @@ pub enum ClientQuery {
     Deploy(DeploySubmission),
     Test(TestRequest),
     Unpin(UnpinRequest),
+    SetTargetTool(TargetToolSetting),
+    ReadTargetTools,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -273,6 +275,35 @@ pub struct TestRun {
     pub test_execution_profile: signal_lojix::TestExecutionProfile,
 }
 #[rustfmt::skip]
+pub type LoginctlPath = String;
+#[rustfmt::skip]
+pub type SystemdRunPath = String;
+#[rustfmt::skip]
+pub type BashPath = String;
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum TargetToolSetting {
+    Loginctl(LoginctlPath),
+    SystemdRun(SystemdRunPath),
+    Bash(BashPath),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct TargetTools {
+    pub loginctl_path_option: std::option::Option<LoginctlPath>,
+    pub systemd_run_path_option: std::option::Option<SystemdRunPath>,
+    pub bash_path_option: std::option::Option<BashPath>,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum TargetToolsRejectionReason {
+    StoreUnwritable,
+    StoreUnreadable,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Query {
@@ -283,6 +314,8 @@ pub enum Query {
     Deploy(ActualizedDeploySubmission),
     Test(TestRequest),
     Unpin(UnpinRequest),
+    SetTargetTool(TargetToolSetting),
+    ReadTargetTools,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -303,4 +336,7 @@ pub enum Response {
     Pinned(AppliedPin),
     RetireRejected(RejectedRetire),
     Retired(AppliedRetire),
+    TargetToolSet(TargetTools),
+    TargetToolsRead(TargetTools),
+    TargetToolsRejected(TargetToolsRejectionReason),
 }

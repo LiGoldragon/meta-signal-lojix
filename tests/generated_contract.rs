@@ -1,4 +1,6 @@
-use meta_signal_lojix::{PinRejectionReason, PinRequest, Query, RejectedPin, Response};
+use meta_signal_lojix::{
+    MarkedPinRejection, PinRejectionReason, PinRequest, Query, RejectedPin, Response,
+};
 use signal::{ByteViewable, Restorable, Signal, Signalizable};
 use signal_lojix::DatabaseMarker;
 
@@ -190,13 +192,13 @@ fn peer_bytes_restore_typed_query_and_response() {
     let received = Signal::<Query>::from(sent.bytes().to_vec());
     assert_eq!(received.restore().expect("restore query"), query);
 
-    let response = Response::PinRejected(RejectedPin {
+    let response = Response::PinRejected(RejectedPin::Marked(MarkedPinRejection {
         pin_rejection_reason: PinRejectionReason::PinLabelInUse,
         database_marker: DatabaseMarker {
             commit_sequence: 7,
             state_digest: 13,
         },
-    });
+    }));
     let sent = response.signalize().expect("signalize response");
     let received = Signal::<Response>::from(sent.bytes().to_vec());
     assert_eq!(received.restore().expect("restore response"), response);
@@ -442,20 +444,20 @@ fn client_query_keeps_the_authored_pre_actualization_shape() {
 
 #[test]
 fn a_deploy_refusal_that_names_no_deployment_crosses_peer_bytes() {
-    use meta_signal_lojix::{DeployRefusalReason, RefusedDeploy};
+    use meta_signal_lojix::{DeployRefusalReason, MarkedDeployRefusal, RefusedDeploy};
 
     for deploy_refusal_reason in [
         DeployRefusalReason::ContinuationBudgetExhausted,
         DeployRefusalReason::NoCorrelatedDeployment,
         DeployRefusalReason::DurableWriteFailed,
     ] {
-        let response = Response::DeployRefused(RefusedDeploy {
+        let response = Response::DeployRefused(RefusedDeploy::Marked(MarkedDeployRefusal {
             deploy_refusal_reason,
             database_marker: DatabaseMarker {
                 commit_sequence: 7,
                 state_digest: 3,
             },
-        });
+        }));
         let sent = response.signalize().expect("signalize deploy refusal");
         let received = Signal::<Response>::from(sent.bytes().to_vec());
         assert_eq!(
@@ -469,16 +471,16 @@ fn a_deploy_refusal_that_names_no_deployment_crosses_peer_bytes() {
 #[test]
 fn a_deploy_refusal_renders_its_reason_in_datom() {
     use datom_codec::{Actualizing, Budget, Datomizable, Potential};
-    use meta_signal_lojix::{DeployRefusalReason, RefusedDeploy};
+    use meta_signal_lojix::{DeployRefusalReason, MarkedDeployRefusal, RefusedDeploy};
     use protos::{Protosizable, ReaderBudget, Textualizable};
 
-    let response = Response::DeployRefused(RefusedDeploy {
+    let response = Response::DeployRefused(RefusedDeploy::Marked(MarkedDeployRefusal {
         deploy_refusal_reason: DeployRefusalReason::NoCorrelatedDeployment,
         database_marker: DatabaseMarker {
             commit_sequence: 7,
             state_digest: 3,
         },
-    });
+    }));
     let rendered = response.clone().datomize(vec![]).protosize().textualize();
     assert!(
         rendered.contains("DeployRefused") && rendered.contains("NoCorrelatedDeployment"),
@@ -622,4 +624,68 @@ fn target_tool_text_names_one_value_at_a_time() {
         .actualize(&mut budget())
         .expect("restore the readback");
     assert_eq!(restored, response);
+}
+
+fn unreadable_commit_sequence_refusals() -> [(Response, &'static str); 5] {
+    use meta_signal_lojix::{RefusedDeploy, RejectedRetire, RejectedTest, RejectedUnpin};
+
+    [
+        (
+            Response::PinRejected(RejectedPin::CommitSequenceUnreadable),
+            "PinRejected.CommitSequenceUnreadable",
+        ),
+        (
+            Response::UnpinRejected(RejectedUnpin::CommitSequenceUnreadable),
+            "UnpinRejected.CommitSequenceUnreadable",
+        ),
+        (
+            Response::RetireRejected(RejectedRetire::CommitSequenceUnreadable),
+            "RetireRejected.CommitSequenceUnreadable",
+        ),
+        (
+            Response::TestRejected(RejectedTest::CommitSequenceUnreadable),
+            "TestRejected.CommitSequenceUnreadable",
+        ),
+        (
+            Response::DeployRefused(RefusedDeploy::CommitSequenceUnreadable),
+            "DeployRefused.CommitSequenceUnreadable",
+        ),
+    ]
+}
+
+#[test]
+fn each_refusal_without_a_readable_commit_sequence_crosses_peer_bytes() {
+    for (response, _) in unreadable_commit_sequence_refusals() {
+        let sent = response
+            .signalize()
+            .expect("signalize unreadable-commit-sequence refusal");
+        let received = Signal::<Response>::from(sent.bytes().to_vec());
+        assert_eq!(
+            received
+                .restore()
+                .expect("restore unreadable-commit-sequence refusal"),
+            response
+        );
+    }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn each_refusal_without_a_readable_commit_sequence_carries_no_marker_in_datom() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    for (response, text) in unreadable_commit_sequence_refusals() {
+        let rendered = response.clone().datomize(vec![]).protosize().textualize();
+        assert_eq!(rendered.trim(), text);
+        let restored = Potential::<Response>::from(rendered)
+            .actualize(&mut Budget {
+                remaining: 4_096,
+                reader: ReaderBudget { remaining: 4_096 },
+                depth: 0,
+                maximum_depth: 256,
+            })
+            .expect("restore unreadable-commit-sequence refusal");
+        assert_eq!(restored, response);
+    }
 }

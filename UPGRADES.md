@@ -1,3 +1,27 @@
+# 0.14.4 to 0.14.5
+
+A refusal whose store cannot say which commit it stands at is refused without a
+marker (fzvh, with Direction's ruling f1ng): each refusal that carried a reason
+and a marker is now two shapes, as Signal Lojix 0.13.5's `QueryRejected` is.
+
+| Refusal | At the marker | Commit sequence unreadable |
+|---|---|---|
+| `PinRejected.RejectedPin` | `PinRejected.Marked.{ PinLabelInUse { 7 13 } }` | `PinRejected.CommitSequenceUnreadable` |
+| `UnpinRejected.RejectedUnpin` | `UnpinRejected.Marked.{ … }` | `UnpinRejected.CommitSequenceUnreadable` |
+| `RetireRejected.RejectedRetire` | `RetireRejected.Marked.{ … }` | `RetireRejected.CommitSequenceUnreadable` |
+| `TestRejected.RejectedTest` | `TestRejected.Marked.{ … }` | `TestRejected.CommitSequenceUnreadable` |
+| `DeployRefused.RefusedDeploy` | `DeployRefused.Marked.{ … }` | `DeployRefused.CommitSequenceUnreadable` |
+
+`MarkedPinRejection`, `MarkedUnpinRejection`, `MarkedRetireRejection`,
+`MarkedTestRejection` and `MarkedDeployRefusal` carry what the old shapes
+carried. `CommitSequenceUnreadable` carries nothing: a marker the store could
+not read is not reported, and none is made up, where Lojix used to answer some
+of these with a marker of 0.
+
+Signal Lojix moves to 0.13.5 (`35ded8e`). The payloads change shape, so this is a wire
+change: peers, and every text that reads one of these refusals, move together.
+No stored record holds one of them.
+
 # 0.14.3 to 0.14.4
 
 Pin Signal Lojix 0.13.4, whose ordinary Signal pairs each input with its answer

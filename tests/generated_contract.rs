@@ -88,6 +88,7 @@ fn minimal_horizon_definition() -> horizon_lib::HorizonDefinition {
                             second_integer_option: None,
                             location_option: None,
                             hardware_part_vector: vec![],
+                            processor_family_option: None,
                         },
                     },
                 ),
@@ -912,6 +913,8 @@ fn deploy_and_configure_carry_hardware_rules_machine_parts_and_installation_resu
         unreachable!()
     };
     metal.hardware.hardware_part_vector.push(part.clone());
+    let processor = horizon_lib::ProcessorFamily("fixture-processor".into());
+    metal.hardware.processor_family_option = Some(processor.clone());
     node.node_variant = horizon_lib::NodeVariant::Installation(horizon_lib::Installation {
         bootloader: horizon_lib::Bootloader::Uefi,
         disk_layout_vector: vec![],
@@ -925,7 +928,10 @@ fn deploy_and_configure_carry_hardware_rules_machine_parts_and_installation_resu
         .hardware_library
         .hardware_rule_vector
         .push(horizon_lib::HardwareRule {
-            hardware_criterion_vector: vec![horizon_lib::HardwareCriterion::Part(part)],
+            hardware_criterion_vector: vec![
+                horizon_lib::HardwareCriterion::Part(part),
+                horizon_lib::HardwareCriterion::Processor(processor),
+            ],
             hardware_fix_vector: vec![horizon_lib::HardwareFix::LoadsUsbStorage],
         });
     assert_deployment_crosses_archive_and_datom(definition.clone());

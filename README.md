@@ -21,6 +21,6 @@ The default crate provides portable rkyv `Signal<T>` bytes without Datom. The
 optional `datom` feature enables the final text chain for the privileged CLI.
 Transport framing and authorization remain runtime responsibilities.
 
-Horizon 0.26 changes the proposal embedded in an actualized `Deploy` or
+Horizon 0.27 changes the proposal embedded in an actualized `Deploy` or
 in the test defaults of `Configure`, not operation positions. See
 [UPGRADES.md](UPGRADES.md) for the client and daemon compatibility boundary.

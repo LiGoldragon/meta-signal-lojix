@@ -209,6 +209,35 @@ fn peer_bytes_restore_typed_query_and_response() {
 }
 
 #[test]
+fn target_tool_operations_preserve_unusual_paths_and_absent_tools() {
+    let input = Input::SetTargetTool(meta_signal_lojix::TargetToolSetting::Bash(
+        meta_signal_lojix::BashPath("/srv/lojix tools/bash\n--fixture".into()),
+    ));
+    let bytes = input.signalize().expect("signalize target-tool input");
+    assert_eq!(
+        Signal::<Input>::from(bytes.bytes().to_vec())
+            .restore()
+            .unwrap(),
+        input
+    );
+
+    let output = Output::TargetToolsRead(meta_signal_lojix::TargetTools {
+        loginctl_path_option: None,
+        systemd_run_path_option: Some(meta_signal_lojix::SystemdRunPath(
+            "/opt/custom/systemd-run".into(),
+        )),
+        bash_path_option: None,
+    });
+    let bytes = output.signalize().expect("signalize target-tool output");
+    assert_eq!(
+        Signal::<Output>::from(bytes.bytes().to_vec())
+            .restore()
+            .unwrap(),
+        output
+    );
+}
+
+#[test]
 fn user_environment_retirement_request_crosses_fresh_peer_bytes() {
     let query = user_environment_retirement_query();
     let sent = query
@@ -802,6 +831,25 @@ impl meta_signal_lojix::Answering for AcceptingNexus {
         _unpin_request: &meta_signal_lojix::UnpinRequest,
     ) -> Result<meta_signal_lojix::AppliedUnpin, Output> {
         Ok(applied_unpin())
+    }
+
+    fn set_target_tool(
+        &self,
+        _target_tool_setting: &meta_signal_lojix::TargetToolSetting,
+    ) -> Result<meta_signal_lojix::TargetTools, Output> {
+        Ok(meta_signal_lojix::TargetTools {
+            loginctl_path_option: None,
+            systemd_run_path_option: None,
+            bash_path_option: None,
+        })
+    }
+
+    fn read_target_tools(&self) -> Result<meta_signal_lojix::TargetTools, Output> {
+        Ok(meta_signal_lojix::TargetTools {
+            loginctl_path_option: None,
+            systemd_run_path_option: None,
+            bash_path_option: None,
+        })
     }
 }
 

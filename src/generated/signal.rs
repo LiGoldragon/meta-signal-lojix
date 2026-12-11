@@ -75,6 +75,8 @@ pub enum ClientQuery {
     Deploy(DeploySubmission),
     Test(TestRequest),
     Unpin(UnpinRequest),
+    SetTargetTool(TargetToolSetting),
+    ReadTargetTools,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -376,6 +378,59 @@ pub struct TestRun {
     pub test_execution_profile: signal_lojix::TestExecutionProfile,
 }
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct LoginctlPath(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct SystemdRunPath(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct BashPath(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum TargetToolSetting {
+    Loginctl(LoginctlPath),
+    SystemdRun(SystemdRunPath),
+    Bash(BashPath),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct TargetTools {
+    pub loginctl_path_option: core::option::Option<LoginctlPath>,
+    pub systemd_run_path_option: core::option::Option<SystemdRunPath>,
+    pub bash_path_option: core::option::Option<BashPath>,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum TargetToolsRejectionReason {
+    StoreUnwritable,
+    StoreUnreadable,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(
     feature = "datom",
@@ -389,6 +444,8 @@ pub enum Input {
     Deploy(ActualizedDeploySubmission),
     Test(TestRequest),
     Unpin(UnpinRequest),
+    SetTargetTool(TargetToolSetting),
+    ReadTargetTools,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -404,6 +461,8 @@ pub enum Output {
     DeployAccepted(DeployHandle),
     Tested(AcceptedTest),
     Unpinned(AppliedUnpin),
+    TargetToolSet(TargetTools),
+    TargetToolsRead(TargetTools),
     ConfigurationRejected(signal_lojix::ConfigurationRejection),
     PinRejected(RejectedPin),
     DeployRejected(RejectedDeploy),
@@ -412,6 +471,7 @@ pub enum Output {
     UnpinRejected(RejectedUnpin),
     DeployTerminal(signal_lojix::DeploymentRecord),
     RetireRejected(RejectedRetire),
+    TargetToolsRejected(TargetToolsRejectionReason),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -440,6 +500,11 @@ pub trait Answering {
         &self,
         unpin_request: &UnpinRequest,
     ) -> core::result::Result<AppliedUnpin, Output>;
+    fn set_target_tool(
+        &self,
+        target_tool_setting: &TargetToolSetting,
+    ) -> core::result::Result<TargetTools, Output>;
+    fn read_target_tools(&self) -> core::result::Result<TargetTools, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -477,6 +542,16 @@ impl Answerable for Input {
             }
             Input::Unpin(carried) => {
                 nexus.unpin(carried).map_or_else(|refusal| refusal, Output::Unpinned)
+            }
+            Input::SetTargetTool(carried) => {
+                nexus
+                    .set_target_tool(carried)
+                    .map_or_else(|refusal| refusal, Output::TargetToolSet)
+            }
+            Input::ReadTargetTools => {
+                nexus
+                    .read_target_tools()
+                    .map_or_else(|refusal| refusal, Output::TargetToolsRead)
             }
         }
     }

@@ -1,3 +1,7 @@
+# 0.15.0 to 0.15.1
+
+Owner contract integrates the canonical paired output protocol and adds the configured target-tool operations (`SetTargetTool`/`ReadTargetTools`) with `TargetTools` and `TargetToolsRejected` outputs. Inputs and outputs are generated with the rooted Horizon/signal-lojix imports and vector heads; the paired output order is preserved. The contract remains on Horizon 0.24.0 and the pinned train dependencies. Ordinary 0.14.1 is pinned at `f9d38ea9`. The response discriminants changed; upgrade the owner client and daemon together. An old reader can decode a different variant, not just refuse it.
+
 # 0.14.2 to 0.15.0
 
 Onto Ethos Zero 36.0.0, Datom Codec 0.40.0, Protos 0.37.0, Signal 13.0.0,

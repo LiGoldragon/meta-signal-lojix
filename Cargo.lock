@@ -149,7 +149,7 @@ dependencies = [
 
 [[package]]
 name = "meta-signal-lojix"
-version = "0.15.0"
+version = "0.15.1"
 dependencies = [
  "datom-codec",
  "ethos-zero",
@@ -345,8 +345,8 @@ dependencies = [
 
 [[package]]
 name = "signal-lojix"
-version = "0.14.0"
-source = "git+https://github.com/LiGoldragon/signal-lojix?rev=6b26dc5e6b7aa728bcf635a2ba6ce7c39c8502c4#6b26dc5e6b7aa728bcf635a2ba6ce7c39c8502c4"
+version = "0.14.1"
+source = "git+https://github.com/LiGoldragon/signal-lojix?rev=f9d38ea9c816d80564fc8c7583a38338dfa38631#f9d38ea9c816d80564fc8c7583a38338dfa38631"
 dependencies = [
  "datom-codec",
  "ethos-zero",

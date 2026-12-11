@@ -9,7 +9,9 @@ Signal
   Pin.PinRequest
   Deploy.ActualizedDeploySubmission
   Test.TestRequest
-  Unpin.UnpinRequest ]
+  Unpin.UnpinRequest
+  SetTargetTool.TargetToolSetting
+  ReadTargetTools ]
 
 [ Configured.ConfigurationReceipt
   ConfigurationReversed.ConfigurationReceipt
@@ -18,6 +20,8 @@ Signal
   DeployAccepted.DeployHandle
   Tested.AcceptedTest
   Unpinned.AppliedUnpin
+  TargetToolSet.TargetTools
+  TargetToolsRead.TargetTools
   ConfigurationRejected.ConfigurationRejection
   PinRejected.RejectedPin
   DeployRejected.RejectedDeploy
@@ -25,12 +29,13 @@ Signal
   TestRejected.RejectedTest
   UnpinRejected.RejectedUnpin
   DeployTerminal.DeploymentRecord
-  RetireRejected.RejectedRetire ]
+  RetireRejected.RejectedRetire
+  TargetToolsRejected.TargetToolsRejectionReason ]
 
 [ UserEnvironmentDeployment.{ ClusterName NodeName UserName ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend UserEnvironmentAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
   HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
   ActualizedDeploySubmission.{ DeploySubmission Option<HorizonDefinition> }
-  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest ]
+  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
   NodeSelection.[ All Nodes.⟦NodeName⟧ ]
@@ -57,4 +62,10 @@ Signal
   TestRejectionReason.[ SubstrateUnavailable NoTestDefaults ClusterUnknown HostDeclaresNoVmHost LiveNotYetEnabled NodeUnknown VmHostNotDeclaredForNode InternalError ]
   RejectedRetire.{ RetireRejectionReason DatabaseMarker }
   AppliedRetire.{ GenerationIdentifier GenerationSlot DatabaseMarker }
-  TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile } ]
+  TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile }
+  LoginctlPath.String
+  SystemdRunPath.String
+  BashPath.String
+  TargetToolSetting.[ Loginctl.LoginctlPath SystemdRun.SystemdRunPath Bash.BashPath ]
+  TargetTools.{ Option<LoginctlPath> Option<SystemdRunPath> Option<BashPath> }
+  TargetToolsRejectionReason.[ StoreUnwritable StoreUnreadable ] ]

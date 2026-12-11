@@ -1,7 +1,18 @@
-#![allow(dead_code, non_camel_case_types, non_snake_case)]
+#![allow(
+    dead_code,
+    non_camel_case_types,
+    non_snake_case,
+    unused_extern_crates,
+    clippy::type_complexity
+)]
+#[rustfmt::skip]
+extern crate alloc;
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct UserEnvironmentDeployment {
     pub cluster_name: signal_lojix::ClusterName,
     pub node_name: signal_lojix::NodeName,
@@ -15,12 +26,15 @@ pub struct UserEnvironmentDeployment {
     pub activation_backend: signal_lojix::ActivationBackend,
     pub user_environment_action: signal_lojix::UserEnvironmentAction,
     pub source_revision_policy: signal_lojix::SourceRevisionPolicy,
-    pub nix_builder_spec_option: std::option::Option<signal_lojix::NixBuilderSpec>,
-    pub extra_substituter_vector: std::vec::Vec<ExtraSubstituter>,
+    pub nix_builder_spec_option: core::option::Option<signal_lojix::NixBuilderSpec>,
+    pub extra_substituter_vector: alloc::vec::Vec<ExtraSubstituter>,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct HostDeployment {
     pub cluster_name: signal_lojix::ClusterName,
     pub node_name: signal_lojix::NodeName,
@@ -34,19 +48,25 @@ pub struct HostDeployment {
     pub activation_backend: signal_lojix::ActivationBackend,
     pub host_deploy_action: signal_lojix::HostDeployAction,
     pub source_revision_policy: signal_lojix::SourceRevisionPolicy,
-    pub nix_builder_spec_option: std::option::Option<signal_lojix::NixBuilderSpec>,
-    pub extra_substituter_vector: std::vec::Vec<ExtraSubstituter>,
+    pub nix_builder_spec_option: core::option::Option<signal_lojix::NixBuilderSpec>,
+    pub extra_substituter_vector: alloc::vec::Vec<ExtraSubstituter>,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct ActualizedDeploySubmission {
     pub deploy_submission: DeploySubmission,
-    pub horizon_definition_option: std::option::Option<horizon_lib::HorizonDefinition>,
+    pub horizon_definition_option: core::option::Option<horizon_lib::HorizonDefinition>,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum ClientQuery {
     Configure(signal_lojix::LojixNexusConfiguration),
     ReverseConfiguration,
@@ -58,7 +78,10 @@ pub enum ClientQuery {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct AppliedPin {
     pub generation_identifier: signal_lojix::GenerationIdentifier,
     pub pin_label: signal_lojix::PinLabel,
@@ -68,7 +91,10 @@ pub struct AppliedPin {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum PinRejectionReason {
     PinSlotExhausted,
     InternalError,
@@ -79,14 +105,20 @@ pub enum PinRejectionReason {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum NodeSelection {
     All,
-    Nodes(std::vec::Vec<signal_lojix::NodeName>),
+    Nodes(alloc::vec::Vec<signal_lojix::NodeName>),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum RetireRejectionReason {
     NodeUnknown,
     GenerationUnknown,
@@ -97,27 +129,39 @@ pub enum RetireRejectionReason {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct RejectedTest {
     pub test_rejection_reason: TestRejectionReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct RejectedDeploy {
     pub deployment_record: signal_lojix::DeploymentRecord,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct RefusedDeploy {
     pub deploy_refusal_reason: DeployRefusalReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum DeployRefusalReason {
     ContinuationBudgetExhausted,
     NoCorrelatedDeployment,
@@ -125,7 +169,10 @@ pub enum DeployRefusalReason {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum UnpinRejectionReason {
     GenerationNotPinned,
     PinLabelUnknown,
@@ -135,7 +182,10 @@ pub enum UnpinRejectionReason {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct PinRequest {
     pub cluster_name: signal_lojix::ClusterName,
     pub node_name: signal_lojix::NodeName,
@@ -144,28 +194,40 @@ pub struct PinRequest {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct RejectedUnpin {
     pub unpin_rejection_reason: UnpinRejectionReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum TestRequest {
     Run(TestRun),
     Check(QuickCheck),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct RejectedPin {
     pub pin_rejection_reason: PinRejectionReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct UnpinRequest {
     pub cluster_name: signal_lojix::ClusterName,
     pub node_name: signal_lojix::NodeName,
@@ -173,28 +235,40 @@ pub struct UnpinRequest {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct ExtraSubstituter {
-    pub first_string: String,
-    pub second_string: String,
+    pub first_string: alloc::string::String,
+    pub second_string: alloc::string::String,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct DeployHandle {
     pub deployment_identifier: signal_lojix::DeploymentIdentifier,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum RetirementRequest {
     Generation(GenerationRetirement),
     UserEnvironment(UserEnvironmentRetirement),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct GenerationRetirement {
     pub cluster_name: signal_lojix::ClusterName,
     pub node_name: signal_lojix::NodeName,
@@ -202,7 +276,10 @@ pub struct GenerationRetirement {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct UserEnvironmentRetirement {
     pub cluster_name: signal_lojix::ClusterName,
     pub node_name: signal_lojix::NodeName,
@@ -211,23 +288,37 @@ pub struct UserEnvironmentRetirement {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum DeploySubmission {
     UserEnvironment(UserEnvironmentDeployment),
     Host(HostDeployment),
 }
 #[rustfmt::skip]
-pub type QuickCheck = std::vec::Vec<signal_lojix::NodeName>;
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct QuickCheck(pub alloc::vec::Vec<signal_lojix::NodeName>);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct AcceptedTest {
     pub test_run_identifier: signal_lojix::TestRunIdentifier,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct AppliedUnpin {
     pub generation_identifier: signal_lojix::GenerationIdentifier,
     pub pin_label: signal_lojix::PinLabel,
@@ -237,7 +328,10 @@ pub struct AppliedUnpin {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub enum TestRejectionReason {
     SubstrateUnavailable,
     NoTestDefaults,
@@ -250,14 +344,20 @@ pub enum TestRejectionReason {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct RejectedRetire {
     pub retire_rejection_reason: RetireRejectionReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct AppliedRetire {
     pub generation_identifier: signal_lojix::GenerationIdentifier,
     pub generation_slot: signal_lojix::GenerationSlot,
@@ -265,7 +365,10 @@ pub struct AppliedRetire {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
 pub struct TestRun {
     pub cluster_name: signal_lojix::ClusterName,
     pub node_selection: NodeSelection,
@@ -274,8 +377,11 @@ pub struct TestRun {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub enum Query {
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum Input {
     Configure(signal_lojix::LojixNexusConfiguration),
     ReverseConfiguration,
     Retire(RetirementRequest),
@@ -286,21 +392,92 @@ pub enum Query {
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub enum Response {
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum Output {
     Configured(signal_lojix::ConfigurationReceipt),
-    ConfigurationRejected(signal_lojix::ConfigurationRejection),
     ConfigurationReversed(signal_lojix::ConfigurationReceipt),
+    Retired(AppliedRetire),
+    Pinned(AppliedPin),
+    DeployAccepted(DeployHandle),
+    Tested(AcceptedTest),
+    Unpinned(AppliedUnpin),
+    ConfigurationRejected(signal_lojix::ConfigurationRejection),
     PinRejected(RejectedPin),
     DeployRejected(RejectedDeploy),
     DeployRefused(RefusedDeploy),
-    DeployAccepted(DeployHandle),
     TestRejected(RejectedTest),
-    Unpinned(AppliedUnpin),
-    Tested(AcceptedTest),
     UnpinRejected(RejectedUnpin),
     DeployTerminal(signal_lojix::DeploymentRecord),
-    Pinned(AppliedPin),
     RetireRejected(RejectedRetire),
-    Retired(AppliedRetire),
+}
+#[rustfmt::skip]
+#[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
+pub trait Answering {
+    fn configure(
+        &self,
+        lojix_nexus_configuration: &signal_lojix::LojixNexusConfiguration,
+    ) -> core::result::Result<signal_lojix::ConfigurationReceipt, Output>;
+    fn reverse_configuration(
+        &self,
+    ) -> core::result::Result<signal_lojix::ConfigurationReceipt, Output>;
+    fn retire(
+        &self,
+        retirement_request: &RetirementRequest,
+    ) -> core::result::Result<AppliedRetire, Output>;
+    fn pin(&self, pin_request: &PinRequest) -> core::result::Result<AppliedPin, Output>;
+    fn deploy(
+        &self,
+        actualized_deploy_submission: &ActualizedDeploySubmission,
+    ) -> core::result::Result<DeployHandle, Output>;
+    fn test(
+        &self,
+        test_request: &TestRequest,
+    ) -> core::result::Result<AcceptedTest, Output>;
+    fn unpin(
+        &self,
+        unpin_request: &UnpinRequest,
+    ) -> core::result::Result<AppliedUnpin, Output>;
+}
+#[rustfmt::skip]
+pub trait Answerable {
+    type Answer;
+    fn answer<Nexus: Answering>(&self, nexus: &Nexus) -> Self::Answer;
+}
+#[rustfmt::skip]
+impl Answerable for Input {
+    type Answer = Output;
+    fn answer<Nexus: Answering>(&self, nexus: &Nexus) -> Output {
+        match self {
+            Input::Configure(carried) => {
+                nexus
+                    .configure(carried)
+                    .map_or_else(|refusal| refusal, Output::Configured)
+            }
+            Input::ReverseConfiguration => {
+                nexus
+                    .reverse_configuration()
+                    .map_or_else(|refusal| refusal, Output::ConfigurationReversed)
+            }
+            Input::Retire(carried) => {
+                nexus.retire(carried).map_or_else(|refusal| refusal, Output::Retired)
+            }
+            Input::Pin(carried) => {
+                nexus.pin(carried).map_or_else(|refusal| refusal, Output::Pinned)
+            }
+            Input::Deploy(carried) => {
+                nexus
+                    .deploy(carried)
+                    .map_or_else(|refusal| refusal, Output::DeployAccepted)
+            }
+            Input::Test(carried) => {
+                nexus.test(carried).map_or_else(|refusal| refusal, Output::Tested)
+            }
+            Input::Unpin(carried) => {
+                nexus.unpin(carried).map_or_else(|refusal| refusal, Output::Unpinned)
+            }
+        }
+    }
 }

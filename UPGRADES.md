@@ -1,3 +1,64 @@
+# 0.14.2 to 0.15.0
+
+Onto Ethos Zero 36.0.0, Datom Codec 0.40.0, Protos 0.37.0, Signal 13.0.0,
+Horizon 0.24.0 and signal-lojix 0.14.0. The build pins ethos-zero
+`e6081fccf52a60b8facd8f66b79f733f5e093689`, datom-codec
+`740e59ca7f30ab6faa675537d896fb9a38f46d1c`, protos
+`e1d7e966f5c2fbaa62c6fa543f1717f461eaa2a3`, signal
+`5864ab82392be20e01708a01c92c2e3638c49461`, horizon-lib
+`df4e4f5dec492496e901cd2c802f21878807a553` and signal-lojix
+`6b26dc5e6b7aa728bcf635a2ba6ce7c39c8502c4` (branch `ethos-move-0.14.0`), one of
+each in `Cargo.lock`, and build-base `a019d3d7daedec5f799fbd11ec85b432a36eb15a`.
+`ethos/signal.ethos` writes `:horizon_lib:` and `:signal_lojix:` for its imports
+and `⟦T⟧` for each vector; `src/generated/signal.rs` is regenerated from it by
+the 36.0.0 CLI.
+
+Breaking on the wire, in text and in the Rust API (Code Lojix's 8nff, option B):
+
+- **The outputs are reordered** so that the n-th output answers the n-th input:
+  `Configured ConfigurationReversed Retired Pinned DeployAccepted Tested
+  Unpinned`, then the refusals and the reaction in their former relative order:
+  `ConfigurationRejected PinRejected DeployRejected DeployRefused TestRejected
+  UnpinRejected DeployTerminal RetireRejected`. Every output keeps its head,
+  but the `Output` discriminants of the archived bytes change, so the daemon
+  and every meta client must be this version together. Observed: an
+  `UnpinRejected` of reason `GenerationNotPinned` and marker `{ 3 5 }` written
+  by 0.14.2 restores on 0.15.0, with no error, as a `DeployRefused` of reason
+  `ContinuationBudgetExhausted` and the same marker; the same value's datom
+  text, read by its head, restores as the `UnpinRejected` it was. Ethos Zero 36 generates
+  `Answering` and `impl Answerable for Input` from the order, and each input now
+  pairs with its own success output. Lojix takes this in the Lojix version after
+  h19y, with the Horizon change below.
+- The roots are `Input` and `Output`, where 0.14.2 generated `Query` and
+  `Response`; the variants keep their names. `ClientQuery` keeps its name.
+- Every scalar head signal-lojix writes is a tuple newtype
+  (`signal_lojix::NodeName("zeus".into())`, `.0` to read it), and so is every
+  one Horizon 0.24.0 writes. A newtype prints as what it holds.
+- The printer is Ethos Zero 36's: a headed structure with a next layer prints
+  its elements beneath, two spaces in. Both releases read both spellings.
+- The authored Ethos changed, so a digest computed from `ETHOS` changes.
+
+Every type that embeds Horizon's `HorizonDefinition` changes its archived
+layout with Horizon 0.24.0 (`MotherBoard` and the `Hardware` position that held
+it are gone; `DomainProvider`, `SiteRenderer` and `PersonaCapability` are open
+enums with an `Added` arm). Here that is `ActualizedDeploySubmission`, hence
+`Input::Deploy`, and through signal-lojix's `LojixNexusConfiguration` and
+`ConfigurationReceipt`, `Input::Configure`, `ClientQuery::Configure`,
+`Output::Configured` and `Output::ConfigurationReversed`. That is the Lojix Matrix format change, taken
+in its own Lojix version after h19y with a frozen writer for the 0.23.2 layout
+(`writer_021`) and an upgrade; do not read a deployment or a configuration
+archived by 0.14.2 with this layout, and move every peer together. Every
+payload that holds no Horizon keeps its layout; the `Output` frames that carry
+them still change by their discriminant, as above.
+
+To deploy: pin meta-signal-lojix 0.15.0 with the pins above, write `Input` and
+`Output` for `Query` and `Response`, construct each head with its newtype, match
+the `Added` arm of the three Horizon open enums wherever they are named, and
+move the daemon and both clients together. A Nix check that runs the ethos-zero
+CLI writes its budget file first (`{ 4096 4096 4096 }` at
+`$XDG_CONFIG_HOME/nexus/ethos-zero.datom`); this crate's checks run only the
+library, which reads none.
+
 # 0.14.1 to 0.14.2
 
 Pin Horizon 0.23.1 (`86bbd2134d5551308582b80f21e2159e8c7e3f01`) and ordinary

@@ -1,3 +1,15 @@
+# 0.17.0 to 0.17.1
+
+When the store cannot read the current commit sequence, the reply names no
+marker. Each of `RejectedPin`, `RejectedUnpin`, `RejectedRetire`, `RejectedTest`
+and `RefusedDeploy` is now either `Marked` with its old reason and real marker,
+or `CommitSequenceUnreadable` with no payload. No marker is invented. The
+ordinary Signal dependency moves to its matching marker-refusal release
+(`9cb2fc16`).
+This changes the wire; all peers move together. No stored record holds one of
+these refusals. This release pins Horizon 0.27.1 (`87b1c18b`): the shipped
+hardware rules change, not the archived Horizon types.
+
 # 0.16.0 to 0.17.0
 
 Horizon 0.27.0 (`e71cade16e257478f990919beac0efd5b3b1c1e0`) moves all installed parts

@@ -135,7 +135,17 @@ pub enum RetireRejectionReason {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub struct RejectedTest {
+pub enum RejectedTest {
+    Marked(MarkedTestRejection),
+    CommitSequenceUnreadable,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct MarkedTestRejection {
     pub test_rejection_reason: TestRejectionReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
@@ -154,7 +164,17 @@ pub struct RejectedDeploy {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub struct RefusedDeploy {
+pub enum RefusedDeploy {
+    Marked(MarkedDeployRefusal),
+    CommitSequenceUnreadable,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct MarkedDeployRefusal {
     pub deploy_refusal_reason: DeployRefusalReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
@@ -200,7 +220,17 @@ pub struct PinRequest {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub struct RejectedUnpin {
+pub enum RejectedUnpin {
+    Marked(MarkedUnpinRejection),
+    CommitSequenceUnreadable,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct MarkedUnpinRejection {
     pub unpin_rejection_reason: UnpinRejectionReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
@@ -220,7 +250,17 @@ pub enum TestRequest {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub struct RejectedPin {
+pub enum RejectedPin {
+    Marked(MarkedPinRejection),
+    CommitSequenceUnreadable,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct MarkedPinRejection {
     pub pin_rejection_reason: PinRejectionReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }
@@ -350,7 +390,17 @@ pub enum TestRejectionReason {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub struct RejectedRetire {
+pub enum RejectedRetire {
+    Marked(MarkedRetireRejection),
+    CommitSequenceUnreadable,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct MarkedRetireRejection {
     pub retire_rejection_reason: RetireRejectionReason,
     pub database_marker: signal_lojix::DatabaseMarker,
 }

@@ -87,6 +87,7 @@ fn minimal_horizon_definition() -> horizon_lib::HorizonDefinition {
                             first_integer_option: None,
                             second_integer_option: None,
                             location_option: None,
+                            hardware_part_vector: vec![],
                         },
                     },
                 ),
@@ -151,6 +152,10 @@ fn minimal_horizon_definition() -> horizon_lib::HorizonDefinition {
                 string: "internal.invalid".into(),
                 domain_name_vector: vec![],
             },
+        },
+        hardware_library: horizon_lib::HardwareLibrary {
+            model_identity_vector: vec![],
+            hardware_rule_vector: vec![],
         },
         cluster_definition: horizon_lib::ClusterDefinition {
             cluster_name: horizon_lib::ClusterName("production.eu".into()),
@@ -325,9 +330,6 @@ fn headroom_in_an_actualized_deployment_crosses_archive_and_datom() {
 
 #[cfg(feature = "datom")]
 fn assert_deployment_crosses_archive_and_datom(definition: horizon_lib::HorizonDefinition) {
-    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
-    use protos::{Protosizable, ReaderBudget, Textualizable};
-
     let query = Input::Deploy(meta_signal_lojix::ActualizedDeploySubmission {
         deploy_submission: meta_signal_lojix::DeploySubmission::Host(
             meta_signal_lojix::HostDeployment {
@@ -356,6 +358,14 @@ fn assert_deployment_crosses_archive_and_datom(definition: horizon_lib::HorizonD
         ),
         horizon_definition_option: Some(definition),
     });
+    assert_input_crosses_archive_and_datom(query);
+}
+
+#[cfg(feature = "datom")]
+fn assert_input_crosses_archive_and_datom(query: Input) {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
     let sent = query.signalize().expect("signalize Gold definition");
     let received = Signal::<Input>::from(sent.bytes().to_vec());
     assert_eq!(received.restore().expect("restore Gold definition"), query);
@@ -890,4 +900,53 @@ fn the_nth_output_answers_the_nth_input() {
             "the input at position {position} is answered by the output at that position"
         );
     }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn deploy_and_configure_carry_hardware_rules_machine_parts_and_installation_resume() {
+    let mut definition = minimal_horizon_definition();
+    let part = horizon_lib::HardwarePart("fixture-board".into());
+    let node = &mut definition.horizon_configuration.generic_nodes.0[0];
+    let horizon_lib::MachineDefinition::Metal(metal) = &mut node.machine_definition else {
+        unreachable!()
+    };
+    metal.hardware.hardware_part_vector.push(part.clone());
+    node.node_variant = horizon_lib::NodeVariant::Installation(horizon_lib::Installation {
+        bootloader: horizon_lib::Bootloader::Uefi,
+        disk_layout_vector: vec![],
+        swap_device_vector: vec![],
+        resume_target_option: Some(horizon_lib::ResumeTarget {
+            device_path: horizon_lib::DevicePath("/dev/fixture".into()),
+            resume_offset_option: Some(horizon_lib::ResumeOffset(117)),
+        }),
+    });
+    definition
+        .hardware_library
+        .hardware_rule_vector
+        .push(horizon_lib::HardwareRule {
+            hardware_criterion_vector: vec![horizon_lib::HardwareCriterion::Part(part)],
+            hardware_fix_vector: vec![horizon_lib::HardwareFix::LoadsUsbStorage],
+        });
+    assert_deployment_crosses_archive_and_datom(definition.clone());
+    assert_input_crosses_archive_and_datom(Input::Configure(
+        signal_lojix::LojixNexusConfiguration {
+            test_defaults_choice: signal_lojix::TestDefaultsChoice::TestDefaults(
+                signal_lojix::TestDefaults {
+                    cluster_name: signal_lojix::ClusterName("production.eu".into()),
+                    node_name: signal_lojix::NodeName("opencode-test".into()),
+                    test_mode: signal_lojix::TestMode::Hermetic,
+                    flake_reference: signal_lojix::FlakeReference("github:example/system".into()),
+                    nix_system: signal_lojix::NixSystem("x86_64-linux".into()),
+                    deployment_output_selector: signal_lojix::DeploymentOutputSelector {
+                        flake_attribute: signal_lojix::FlakeAttribute(
+                            "checks.x86_64-linux.contract".into(),
+                        ),
+                    },
+                    horizon_definition_option: Some(definition),
+                },
+            ),
+            ..configuration()
+        },
+    ));
 }

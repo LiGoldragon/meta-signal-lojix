@@ -1,3 +1,15 @@
+# 0.15.1 to 0.16.0
+
+This contract embeds Horizon 0.26.0 (`a43bb0d8c112d20c5dae5c50e78830bb783c3dd9`).
+The owner pins ordinary 0.15.0 (`29b878cc1059a4309128ab31fcffc18868e56d05`) on the same Horizon revision.
+A definition now carries a hardware catalogue, a machine carries its listed parts,
+and an installation can name its resume device and optional swap-file offset.
+These are new positional Datom fields and a different archive layout. The paired
+operation order, heads and refusal reasons have not changed. Update the Lojix
+daemon, ordinary client and owner client together; do not give old archives to
+the new reader or the converse. The production upgrade is directly from Horizon
+0.24.0; Horizon 0.25 was staged only, not a production store writer.
+
 # 0.15.0 to 0.15.1
 
 Owner contract integrates the canonical paired output protocol and adds the configured target-tool operations (`SetTargetTool`/`ReadTargetTools`) with `TargetTools` and `TargetToolsRejected` outputs. Inputs and outputs are generated with the rooted Horizon/signal-lojix imports and vector heads; the paired output order is preserved. The contract remains on Horizon 0.24.0 and the pinned train dependencies. Ordinary 0.14.1 is pinned at `f9d38ea9`. The response discriminants changed; upgrade the owner client and daemon together. An old reader can decode a different variant, not just refuse it.

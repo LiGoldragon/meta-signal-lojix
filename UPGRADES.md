@@ -1,3 +1,12 @@
+# 0.17.1 to 0.17.2
+
+This release moves only its pins: ordinary Signal to 0.16.2 (`1a259fa2`),
+which adds the inert `HomeActivations` type, and Horizon to 0.27.2
+(`ebc68d4a`), which adds the user capability `FlowHeartbeat`. A 0.17.1
+peer cannot read a Horizon definition that names it; every other frame reads
+as before. No owner request or reply changes, and every existing archive
+reads as before.
+
 # 0.17.0 to 0.17.1
 
 When the store cannot read the current commit sequence, the reply names no

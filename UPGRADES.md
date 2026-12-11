@@ -1,3 +1,11 @@
+# 0.14.3 to 0.14.4
+
+Pin Signal Lojix 0.13.4, whose ordinary Signal pairs each input with its answer
+(Query split into QueryGenerations, QueryTestRuns and QueryEventLog) and whose
+QueryRejectionReason names an unreadable store. This contract imports none of
+the reshaped types, so its schema and generated Rust are unchanged, but peers
+move together.
+
 # 0.14.2 to 0.14.3
 
 The owner sets Lojix's target tools one value at a time and reads them back

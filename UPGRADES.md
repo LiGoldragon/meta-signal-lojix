@@ -1,3 +1,8 @@
+# 0.14.6 — Horizon 0.23.3 on the 0.14.2 contract
+
+The owner operations are unchanged. The Horizon type and ordinary
+contract pins agree with the Lojix daemon and clients.
+
 # 0.14.1 to 0.14.2
 
 Pin Horizon 0.23.1 (`86bbd2134d5551308582b80f21e2159e8c7e3f01`) and ordinary

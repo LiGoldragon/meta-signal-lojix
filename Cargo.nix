@@ -429,13 +429,13 @@ rec {
       };
       "horizon-lib" = rec {
         crateName = "horizon-lib";
-        version = "0.27.2";
+        version = "0.28.0";
         edition = "2024";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/horizon-rs";
-          rev = "ebc68d4a0865bd35b68267b1a8868bb311022dac";
-          sha256 = "1yjydgal6adzm8n4l22wp4bh7lzspfp50azgif3mpi02zs9k0q04";
+          rev = "2d23e34110add93b9c8800866c8b0b4045026f3b";
+          sha256 = "0wf7gyn6qyvydksbqxs64xmhdhbha0xayy01jw9zmxjl7nqbhwcc";
         };
         libName = "horizon_lib";
         dependencies = [
@@ -540,7 +540,7 @@ rec {
       };
       "meta-signal-lojix" = rec {
         crateName = "meta-signal-lojix";
-        version = "0.18.0";
+        version = "0.18.1";
         edition = "2024";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./.; };
         libName = "meta_signal_lojix";
@@ -1141,13 +1141,13 @@ rec {
       };
       "signal-lojix" = rec {
         crateName = "signal-lojix";
-        version = "0.17.0";
+        version = "0.17.1";
         edition = "2024";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/signal-lojix";
-          rev = "dc3b2d5813b32f055ba33ca768cb264bc117d7cd";
-          sha256 = "1pk57j0bp9381bmw89brp53kbq2zc9jdws9h2paq8lh525vxzxcn";
+          rev = "fb3d6f2de5489d47c74e933f40b1035f0cec8a79";
+          sha256 = "1bax51ayx441r8ra6a0nily582j28i9s09672rjh7w33vg08qahi";
         };
         libName = "signal_lojix";
         dependencies = [

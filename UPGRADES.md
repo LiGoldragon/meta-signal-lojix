@@ -1,3 +1,10 @@
+# 0.18.0 to 0.18.1
+
+Match signal-lojix 0.17.1 and Horizon 0.28.0. The retired Intel throttling
+case is no longer a valid part of an incoming Horizon definition. The owner
+operation heads, layout and j24k target-layout configuration are unchanged.
+Use the owner client and Nexus from the same release.
+
 # 0.17.2 to 0.18.0
 
 Lojix 0.30 runs systemctl, runuser and nix-env on a target only at the paths

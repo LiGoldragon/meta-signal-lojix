@@ -1,3 +1,8 @@
+# 0.17.3
+
+Use the same Horizon 0.28.0 definition as the ordinary contract.
+Request positions are unchanged.
+
 # 0.17.1 to 0.17.2
 
 This release moves only its pins: ordinary Signal to 0.16.2 (`1a259fa2`),

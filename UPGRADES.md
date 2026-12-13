@@ -1,3 +1,20 @@
+# 0.14.6 to 0.14.7
+
+The owner contract gains one request and two replies, each appended last so
+every existing discriminant stays. `Archive.ArchiveRequest` (also in
+`ClientQuery`) carries `ArchiveRequest.{ ClusterName NodeName
+DeploymentIdentifier }`: `lojix-meta 'Archive.{ goldragon ouranos 779 }'`.
+The daemon answers `Archived.AppliedArchive`, `AppliedArchive.{
+DeploymentRecord DatabaseMarker }` with the record as archived, its terminal
+included, or `ArchiveRejected.RejectedArchive`, `RejectedArchive.{
+ArchiveRejectionReason DatabaseMarker }`, the reason one of `NodeUnknown`,
+`DeploymentUnknown`, `NodeMismatch`, `AlreadyTerminal`, `NoDurableJob`,
+`NotSameHostActivation`, `ActivationUnitHeld`, `ActivationUnitUnreadable`,
+`InternalError` and, appended last, `DeploymentPipelineRunning` (a pipeline
+of the daemon's own process is still running that deployment). The Horizon and ordinary Signal pins are unchanged.
+Move the daemon and both clients together before sending `Archive`. This is
+not a Lojix store migration.
+
 # 0.14.6 — Horizon 0.23.3 on the 0.14.2 contract
 
 The owner operations are unchanged. The Horizon type and ordinary

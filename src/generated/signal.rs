@@ -55,6 +55,7 @@ pub enum ClientQuery {
     Deploy(DeploySubmission),
     Test(TestRequest),
     Unpin(UnpinRequest),
+    Archive(ArchiveRequest),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -275,6 +276,43 @@ pub struct TestRun {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ArchiveRequest {
+    pub cluster_name: signal_lojix::ClusterName,
+    pub node_name: signal_lojix::NodeName,
+    pub deployment_identifier: signal_lojix::DeploymentIdentifier,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct AppliedArchive {
+    pub deployment_record: signal_lojix::DeploymentRecord,
+    pub database_marker: signal_lojix::DatabaseMarker,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct RejectedArchive {
+    pub archive_rejection_reason: ArchiveRejectionReason,
+    pub database_marker: signal_lojix::DatabaseMarker,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum ArchiveRejectionReason {
+    NodeUnknown,
+    DeploymentUnknown,
+    NodeMismatch,
+    AlreadyTerminal,
+    NoDurableJob,
+    NotSameHostActivation,
+    ActivationUnitHeld,
+    ActivationUnitUnreadable,
+    InternalError,
+    DeploymentPipelineRunning,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Query {
     Configure(signal_lojix::LojixNexusConfiguration),
     ReverseConfiguration,
@@ -283,6 +321,7 @@ pub enum Query {
     Deploy(ActualizedDeploySubmission),
     Test(TestRequest),
     Unpin(UnpinRequest),
+    Archive(ArchiveRequest),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -303,4 +342,6 @@ pub enum Response {
     Pinned(AppliedPin),
     RetireRejected(RejectedRetire),
     Retired(AppliedRetire),
+    Archived(AppliedArchive),
+    ArchiveRejected(RejectedArchive),
 }

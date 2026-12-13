@@ -9,7 +9,8 @@ Signal
   Pin.PinRequest
   Deploy.ActualizedDeploySubmission
   Test.TestRequest
-  Unpin.UnpinRequest ]
+  Unpin.UnpinRequest
+  Archive.ArchiveRequest ]
 
 [ Configured.ConfigurationReceipt
   ConfigurationRejected.ConfigurationRejection
@@ -25,12 +26,14 @@ Signal
   DeployTerminal.DeploymentRecord
   Pinned.AppliedPin
   RetireRejected.RejectedRetire
-  Retired.AppliedRetire ]
+  Retired.AppliedRetire
+  Archived.AppliedArchive
+  ArchiveRejected.RejectedArchive ]
 
 [ UserEnvironmentDeployment.{ ClusterName NodeName UserName ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend UserEnvironmentAction SourceRevisionPolicy Option<NixBuilderSpec> Vector<ExtraSubstituter> }
   HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> Vector<ExtraSubstituter> }
   ActualizedDeploySubmission.{ DeploySubmission Option<HorizonDefinition> }
-  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest ]
+  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest Archive.ArchiveRequest ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
   NodeSelection.[ All Nodes.Vector<NodeName> ]
@@ -57,4 +60,8 @@ Signal
   TestRejectionReason.[ SubstrateUnavailable NoTestDefaults ClusterUnknown HostDeclaresNoVmHost LiveNotYetEnabled NodeUnknown VmHostNotDeclaredForNode InternalError ]
   RejectedRetire.{ RetireRejectionReason DatabaseMarker }
   AppliedRetire.{ GenerationIdentifier GenerationSlot DatabaseMarker }
-  TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile } ]
+  TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile }
+  ArchiveRequest.{ ClusterName NodeName DeploymentIdentifier }
+  AppliedArchive.{ DeploymentRecord DatabaseMarker }
+  RejectedArchive.{ ArchiveRejectionReason DatabaseMarker }
+  ArchiveRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch AlreadyTerminal NoDurableJob NotSameHostActivation ActivationUnitHeld ActivationUnitUnreadable InternalError DeploymentPipelineRunning ] ]

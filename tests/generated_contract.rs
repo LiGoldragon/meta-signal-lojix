@@ -511,9 +511,7 @@ fn horizon_0_23_capabilities_cross_archive_and_datom() {
                 limit: 80,
                 full_every: 30,
             }),
-            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter {
-                media_center_startup: horizon_lib::MediaCenterStartup::ByHand,
-            }),
+            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter::Resident),
         ]);
     definition.cluster_definition.users = vec![horizon_lib::UserDefinition {
         user_name: "li".into(),
@@ -537,4 +535,187 @@ fn horizon_0_23_capabilities_cross_archive_and_datom() {
         synchronization_vector: Vec::new(),
     }];
     assert_deployment_crosses_archive_and_datom(definition);
+}
+
+fn archive_query() -> Query {
+    Query::Archive(meta_signal_lojix::ArchiveRequest {
+        cluster_name: "goldragon".into(),
+        node_name: "ouranos".into(),
+        deployment_identifier: 779,
+    })
+}
+
+fn archived_record() -> signal_lojix::DeploymentRecord {
+    signal_lojix::DeploymentRecord {
+        deployment_identifier: 779,
+        generation_identifier: 41,
+        deployment_request_identity: signal_lojix::DeploymentRequestIdentity {
+            deployment_environment: signal_lojix::DeploymentEnvironment::HostEnvironment,
+            cluster_name: "goldragon".into(),
+            node_name: "ouranos".into(),
+            generation_artifact: signal_lojix::GenerationArtifact::CompleteHost,
+            requested_deployment_action: signal_lojix::RequestedDeploymentAction::Host(
+                signal_lojix::HostDeployAction::ActivateNow,
+            ),
+            activation_effect: signal_lojix::ActivationEffect::LiveActivation,
+            source_revision_policy: signal_lojix::SourceRevisionPolicy::ResolveAndRecord,
+            immutable_revision_option: None,
+        },
+        admission_marker_option: None,
+        deployment_lifecycle: signal_lojix::DeploymentLifecycle::Copying,
+        terminal_marker_option: None,
+        deployment_terminal_option: Some(signal_lojix::DeploymentTerminal::Failed(
+            signal_lojix::DeploymentFailure {
+                deployment_failure_stage: signal_lojix::DeploymentFailureStage::Activate,
+                deployment_terminal_reason:
+                    signal_lojix::DeploymentTerminalReason::ActivationFailed,
+                failure_evidence_option: None,
+            },
+        )),
+    }
+}
+
+fn archive_responses() -> Vec<Response> {
+    use meta_signal_lojix::{AppliedArchive, ArchiveRejectionReason, RejectedArchive};
+
+    let database_marker = DatabaseMarker {
+        commit_sequence: 11,
+        state_digest: 5,
+    };
+    let mut responses = vec![Response::Archived(AppliedArchive {
+        deployment_record: archived_record(),
+        database_marker: database_marker.clone(),
+    })];
+    for archive_rejection_reason in [
+        ArchiveRejectionReason::NodeUnknown,
+        ArchiveRejectionReason::DeploymentUnknown,
+        ArchiveRejectionReason::NodeMismatch,
+        ArchiveRejectionReason::AlreadyTerminal,
+        ArchiveRejectionReason::NoDurableJob,
+        ArchiveRejectionReason::NotSameHostActivation,
+        ArchiveRejectionReason::ActivationUnitHeld,
+        ArchiveRejectionReason::ActivationUnitUnreadable,
+        ArchiveRejectionReason::InternalError,
+        ArchiveRejectionReason::DeploymentPipelineRunning,
+    ] {
+        responses.push(Response::ArchiveRejected(RejectedArchive {
+            archive_rejection_reason,
+            database_marker: database_marker.clone(),
+        }));
+    }
+    responses
+}
+
+#[test]
+fn archive_request_and_replies_cross_fresh_peer_bytes() {
+    let query = archive_query();
+    let sent = query.signalize().expect("signalize archive request");
+    let received = Signal::<Query>::from(sent.bytes().to_vec());
+    assert_eq!(received.restore().expect("restore archive request"), query);
+
+    for response in archive_responses() {
+        let sent = response.signalize().expect("signalize archive reply");
+        let received = Signal::<Response>::from(sent.bytes().to_vec());
+        assert_eq!(received.restore().expect("restore archive reply"), response);
+    }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn archive_request_and_replies_cross_datom() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let budget = || Budget {
+        remaining: 4_096,
+        reader: ReaderBudget { remaining: 4_096 },
+        depth: 0,
+        maximum_depth: 256,
+    };
+    let client = meta_signal_lojix::ClientQuery::Archive(meta_signal_lojix::ArchiveRequest {
+        cluster_name: "goldragon".into(),
+        node_name: "ouranos".into(),
+        deployment_identifier: 779,
+    });
+    let rendered = client.clone().datomize(vec![]).protosize().textualize();
+    assert_eq!(rendered, "Archive.{ goldragon ouranos 779 }");
+    let restored = Potential::<meta_signal_lojix::ClientQuery>::from(rendered)
+        .actualize(&mut budget())
+        .expect("restore client archive request");
+    assert_eq!(restored, client);
+
+    let query = archive_query();
+    let rendered = query.clone().datomize(vec![]).protosize().textualize();
+    let restored = Potential::<Query>::from(rendered)
+        .actualize(&mut budget())
+        .expect("restore archive request");
+    assert_eq!(restored, query);
+
+    for response in archive_responses() {
+        let rendered = response.clone().datomize(vec![]).protosize().textualize();
+        let restored = Potential::<Response>::from(rendered)
+            .actualize(&mut budget())
+            .expect("restore archive reply");
+        assert_eq!(restored, response);
+    }
+}
+
+fn archived_tag<T>(value: &T) -> u8
+where
+    T: for<'a> rkyv::Serialize<
+            rkyv::api::high::HighSerializer<
+                rkyv::util::AlignedVec,
+                rkyv::ser::allocator::ArenaHandle<'a>,
+                rkyv::rancor::Error,
+            >,
+        >,
+{
+    let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(value).expect("archive value");
+    bytes[bytes.len() - std::mem::size_of::<T::Archived>()]
+}
+
+#[test]
+fn archive_is_appended_after_every_existing_request_and_reply() {
+    use meta_signal_lojix::{ArchiveRejectionReason, ClientQuery};
+
+    let unpin = meta_signal_lojix::UnpinRequest {
+        cluster_name: "goldragon".into(),
+        node_name: "ouranos".into(),
+        pin_label: "keep".into(),
+    };
+    assert_eq!(archived_tag(&Query::Unpin(unpin.clone())), 6);
+    assert_eq!(archived_tag(&archive_query()), 7);
+    assert_eq!(archived_tag(&ClientQuery::Unpin(unpin)), 6);
+    let Query::Archive(request) = archive_query() else {
+        unreachable!()
+    };
+    assert_eq!(archived_tag(&ClientQuery::Archive(request)), 7);
+
+    let database_marker = DatabaseMarker {
+        commit_sequence: 1,
+        state_digest: 2,
+    };
+    let retired = Response::Retired(meta_signal_lojix::AppliedRetire {
+        generation_identifier: 3,
+        generation_slot: signal_lojix::GenerationSlot::Recent,
+        database_marker,
+    });
+    assert_eq!(archived_tag(&retired), 14);
+    let tags: Vec<u8> = archive_responses().iter().map(archived_tag).collect();
+    assert_eq!(tags, [vec![15], vec![16; 10]].concat());
+
+    let reasons = [
+        ArchiveRejectionReason::NodeUnknown,
+        ArchiveRejectionReason::DeploymentUnknown,
+        ArchiveRejectionReason::NodeMismatch,
+        ArchiveRejectionReason::AlreadyTerminal,
+        ArchiveRejectionReason::NoDurableJob,
+        ArchiveRejectionReason::NotSameHostActivation,
+        ArchiveRejectionReason::ActivationUnitHeld,
+        ArchiveRejectionReason::ActivationUnitUnreadable,
+        ArchiveRejectionReason::InternalError,
+        ArchiveRejectionReason::DeploymentPipelineRunning,
+    ];
+    let tags: Vec<u8> = reasons.iter().map(archived_tag).collect();
+    assert_eq!(tags, (0..10).collect::<Vec<u8>>());
 }

@@ -719,3 +719,206 @@ fn archive_is_appended_after_every_existing_request_and_reply() {
     let tags: Vec<u8> = reasons.iter().map(archived_tag).collect();
     assert_eq!(tags, (0..10).collect::<Vec<u8>>());
 }
+
+const OURANOS_CLOSURE: &str =
+    "/nix/store/04s8ri8h4nvx9ny1k75yfz5zqh1l1ad0-nixos-system-ouranos-27.05.20261201.c555305";
+
+fn reconcile_request() -> meta_signal_lojix::ReconcileRequest {
+    meta_signal_lojix::ReconcileRequest {
+        cluster_name: "goldragon".into(),
+        node_name: "ouranos".into(),
+        deployment_identifier: 1075,
+        closure_path: OURANOS_CLOSURE.into(),
+        deployment_transport: signal_lojix::DeploymentTransport {
+            nix_store_uri: "ssh-ng://root@ouranos.goldragon.criome".into(),
+            ssh_destination: "root@ouranos.goldragon.criome".into(),
+        },
+        node_observation_source: meta_signal_lojix::NodeObservationSource {
+            running_system_link: "/run/current-system".into(),
+            system_profile_link: "/nix/var/nix/profiles/system".into(),
+            boot_loader_directory: "/boot/loader".into(),
+            firmware_variable_directory: "/sys/firmware/efi/efivars".into(),
+            home_link_vector: vec![meta_signal_lojix::HomeLink {
+                user_name: "li".into(),
+                home_link_path: "/home/li/.local/state/home-manager/gcroots/current-home".into(),
+            }],
+        },
+    }
+}
+
+fn reconcile_query() -> Query {
+    Query::Reconcile(reconcile_request())
+}
+
+fn node_observation() -> meta_signal_lojix::NodeObservation {
+    use meta_signal_lojix::{BootSelection, HomeObservation, HomeReading, LinkReading};
+
+    meta_signal_lojix::NodeObservation {
+        running_system: LinkReading::Closure,
+        system_profile: LinkReading::Other(
+            "/nix/store/0000000000000000000000000000000a-nixos-system-ouranos-previous".into(),
+        ),
+        boot_selection: BootSelection {
+            loader_default_entry_option: Some("nixos-generation-41.conf".into()),
+            firmware_default_entry_option: None,
+            firmware_one_shot_entry_option: Some("Linux Boot Manager".into()),
+            selected_system: LinkReading::Unreadable("loader entry missing".into()),
+        },
+        home_observation_vector: vec![
+            HomeObservation {
+                user_name: "li".into(),
+                home_reading: HomeReading::Embedded("/nix/store/h1-home-manager-generation".into()),
+            },
+            HomeObservation {
+                user_name: "ada".into(),
+                home_reading: HomeReading::NotEmbedded(
+                    "/nix/store/h2-home-manager-generation".into(),
+                ),
+            },
+            HomeObservation {
+                user_name: "bob".into(),
+                home_reading: HomeReading::Unreadable("permission denied".into()),
+            },
+        ],
+    }
+}
+
+fn reconciled_generation() -> signal_lojix::Generation {
+    signal_lojix::Generation {
+        generation_identifier: 42,
+        deployment_identifier: 1075,
+        cluster_name: "goldragon".into(),
+        node_name: "ouranos".into(),
+        generation_artifact: signal_lojix::GenerationArtifact::CompleteHost,
+        activation_effect: signal_lojix::ActivationEffect::LiveActivation,
+        generation_slot: signal_lojix::GenerationSlot::Current,
+        closure_path_option: Some(OURANOS_CLOSURE.into()),
+        immutable_revision_option: None,
+    }
+}
+
+fn reconcile_responses() -> Vec<Response> {
+    use meta_signal_lojix::{
+        AppliedReconciliation, ReconcileRejectionReason, RejectedReconciliation,
+    };
+
+    let database_marker = DatabaseMarker {
+        commit_sequence: 12,
+        state_digest: 6,
+    };
+    let mut responses = vec![Response::Reconciled(AppliedReconciliation {
+        deployment_record: archived_record(),
+        generation: reconciled_generation(),
+        node_observation: node_observation(),
+        generation_identifier_vector: vec![41],
+        database_marker: database_marker.clone(),
+    })];
+    for (reconcile_rejection_reason, observed) in [
+        (ReconcileRejectionReason::NodeUnknown, false),
+        (ReconcileRejectionReason::DeploymentUnknown, false),
+        (ReconcileRejectionReason::NodeMismatch, false),
+        (ReconcileRejectionReason::NotFailedLiveActivation, false),
+        (ReconcileRejectionReason::GenerationRecorded, false),
+        (ReconcileRejectionReason::DeploymentInFlight, false),
+        (ReconcileRejectionReason::ObservationSourceInvalid, false),
+        (ReconcileRejectionReason::NodeUnreadable, true),
+        (ReconcileRejectionReason::ClosureNotLive, true),
+        (ReconcileRejectionReason::InternalError, false),
+    ] {
+        responses.push(Response::ReconcileRejected(RejectedReconciliation {
+            reconcile_rejection_reason,
+            node_observation_option: observed.then(node_observation),
+            database_marker: database_marker.clone(),
+        }));
+    }
+    responses
+}
+
+#[test]
+fn reconcile_request_and_replies_cross_fresh_peer_bytes() {
+    let query = reconcile_query();
+    let sent = query.signalize().expect("signalize reconcile request");
+    let received = Signal::<Query>::from(sent.bytes().to_vec());
+    assert_eq!(
+        received.restore().expect("restore reconcile request"),
+        query
+    );
+
+    for response in reconcile_responses() {
+        let sent = response.signalize().expect("signalize reconcile reply");
+        let received = Signal::<Response>::from(sent.bytes().to_vec());
+        assert_eq!(
+            received.restore().expect("restore reconcile reply"),
+            response
+        );
+    }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn reconcile_request_and_replies_cross_datom() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let budget = || Budget {
+        remaining: 4_096,
+        reader: ReaderBudget { remaining: 4_096 },
+        depth: 0,
+        maximum_depth: 256,
+    };
+    let text = "Reconcile.{ goldragon ouranos 1075 /nix/store/04s8ri8h4nvx9ny1k75yfz5zqh1l1ad0-nixos-system-ouranos-27.05.20261201.c555305 { ssh-ng://root@ouranos.goldragon.criome root@ouranos.goldragon.criome } { /run/current-system /nix/var/nix/profiles/system /boot/loader /sys/firmware/efi/efivars [ { li /home/li/.local/state/home-manager/gcroots/current-home } ] } }";
+    let client = meta_signal_lojix::ClientQuery::Reconcile(reconcile_request());
+    let rendered = client.clone().datomize(vec![]).protosize().textualize();
+    // The encoder wraps a long record one field to a line.
+    let wrapped = "Reconcile.{ goldragon\n            ouranos\n            1075\n            /nix/store/04s8ri8h4nvx9ny1k75yfz5zqh1l1ad0-nixos-system-ouranos-27.05.20261201.c555305\n            { ssh-ng://root@ouranos.goldragon.criome root@ouranos.goldragon.criome }\n            { /run/current-system\n              /nix/var/nix/profiles/system\n              /boot/loader\n              /sys/firmware/efi/efivars\n              [ { li /home/li/.local/state/home-manager/gcroots/current-home } ] } }";
+    assert_eq!(rendered, wrapped);
+    let restored = Potential::<meta_signal_lojix::ClientQuery>::from(text.to_string())
+        .actualize(&mut budget())
+        .expect("restore client reconcile request");
+    assert_eq!(restored, client);
+
+    let query = reconcile_query();
+    let rendered = query.clone().datomize(vec![]).protosize().textualize();
+    let restored = Potential::<Query>::from(rendered)
+        .actualize(&mut budget())
+        .expect("restore reconcile request");
+    assert_eq!(restored, query);
+
+    for response in reconcile_responses() {
+        let rendered = response.clone().datomize(vec![]).protosize().textualize();
+        let restored = Potential::<Response>::from(rendered)
+            .actualize(&mut budget())
+            .expect("restore reconcile reply");
+        assert_eq!(restored, response);
+    }
+}
+
+#[test]
+fn reconcile_is_appended_after_every_existing_request_and_reply() {
+    use meta_signal_lojix::{ClientQuery, ReconcileRejectionReason};
+
+    assert_eq!(archived_tag(&archive_query()), 7);
+    assert_eq!(archived_tag(&reconcile_query()), 8);
+    assert_eq!(
+        archived_tag(&ClientQuery::Reconcile(reconcile_request())),
+        8
+    );
+
+    let tags: Vec<u8> = reconcile_responses().iter().map(archived_tag).collect();
+    assert_eq!(tags, [vec![17], vec![18; 10]].concat());
+
+    let reasons = [
+        ReconcileRejectionReason::NodeUnknown,
+        ReconcileRejectionReason::DeploymentUnknown,
+        ReconcileRejectionReason::NodeMismatch,
+        ReconcileRejectionReason::NotFailedLiveActivation,
+        ReconcileRejectionReason::GenerationRecorded,
+        ReconcileRejectionReason::DeploymentInFlight,
+        ReconcileRejectionReason::ObservationSourceInvalid,
+        ReconcileRejectionReason::NodeUnreadable,
+        ReconcileRejectionReason::ClosureNotLive,
+        ReconcileRejectionReason::InternalError,
+    ];
+    let tags: Vec<u8> = reasons.iter().map(archived_tag).collect();
+    assert_eq!(tags, (0..10).collect::<Vec<u8>>());
+}

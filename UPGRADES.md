@@ -1,3 +1,39 @@
+# 0.14.7 to 0.14.8
+
+The owner contract gains one request and two replies, each appended last so
+every existing discriminant stays. `Reconcile.ReconcileRequest` (also in
+`ClientQuery`) carries `ReconcileRequest.{ ClusterName NodeName
+DeploymentIdentifier ClosurePath DeploymentTransport NodeObservationSource }`,
+where `NodeObservationSource.{ RunningSystemLink SystemProfileLink
+BootLoaderDirectory FirmwareVariableDirectory Vector<HomeLink> }` names what
+the daemon reads on the node and `HomeLink.{ UserName HomeLinkPath }` one home
+link per user: `lojix-meta 'Reconcile.{ goldragon ouranos 1075
+/nix/store/04s8ri8h4nvx9ny1k75yfz5zqh1l1ad0-nixos-system-ouranos-27.05.20261201.c555305
+{ ssh-ng://root@ouranos.goldragon.criome root@ouranos.goldragon.criome }
+{ /run/current-system /nix/var/nix/profiles/system /boot/loader
+/sys/firmware/efi/efivars [ { li
+/home/li/.local/state/home-manager/gcroots/current-home } ] } }'`.
+The daemon answers `Reconciled.AppliedReconciliation`,
+`AppliedReconciliation.{ DeploymentRecord Generation NodeObservation
+Vector<GenerationIdentifier> DatabaseMarker }` with the deployment record, the
+generation recorded for the live closure, what was observed on the node and the
+generation identifiers demoted by it, or `ReconcileRejected.RejectedReconciliation`,
+`RejectedReconciliation.{ ReconcileRejectionReason Option<NodeObservation>
+DatabaseMarker }`, the reason one of `NodeUnknown`, `DeploymentUnknown`,
+`NodeMismatch`, `NotFailedLiveActivation`, `GenerationRecorded`,
+`DeploymentInFlight`, `ObservationSourceInvalid`, `NodeUnreadable`,
+`ClosureNotLive` and `InternalError`; the observation is `Some` whenever
+the node was read before the refusal, as it always is for `NodeUnreadable`
+and `ClosureNotLive`, and `None` otherwise.
+`NodeObservation.{ RunningSystem SystemProfile BootSelection
+Vector<HomeObservation> }` holds `LinkReading.[ Closure Other.ObservedPath
+Unreadable.ObservationFailure ]` at the running system, the system profile and
+the boot selection, and `HomeObservation.{ UserName HomeReading }` with
+`HomeReading.[ Embedded.ObservedPath NotEmbedded.ObservedPath
+Unreadable.ObservationFailure ]` per user. The Horizon and ordinary Signal pins
+are unchanged. Move the daemon and both clients together before sending
+`Reconcile`. This is not a Lojix store migration.
+
 # 0.14.6 to 0.14.7
 
 The owner contract gains one request and two replies, each appended last so

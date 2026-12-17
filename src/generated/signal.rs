@@ -56,6 +56,7 @@ pub enum ClientQuery {
     Test(TestRequest),
     Unpin(UnpinRequest),
     Archive(ArchiveRequest),
+    Reconcile(ReconcileRequest),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -313,6 +314,134 @@ pub enum ArchiveRejectionReason {
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct ReconcileRequest {
+    pub cluster_name: signal_lojix::ClusterName,
+    pub node_name: signal_lojix::NodeName,
+    pub deployment_identifier: signal_lojix::DeploymentIdentifier,
+    pub closure_path: signal_lojix::ClosurePath,
+    pub deployment_transport: signal_lojix::DeploymentTransport,
+    pub node_observation_source: NodeObservationSource,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct NodeObservationSource {
+    pub running_system_link: RunningSystemLink,
+    pub system_profile_link: SystemProfileLink,
+    pub boot_loader_directory: BootLoaderDirectory,
+    pub firmware_variable_directory: FirmwareVariableDirectory,
+    pub home_link_vector: std::vec::Vec<HomeLink>,
+}
+#[rustfmt::skip]
+pub type RunningSystemLink = String;
+#[rustfmt::skip]
+pub type SystemProfileLink = String;
+#[rustfmt::skip]
+pub type BootLoaderDirectory = String;
+#[rustfmt::skip]
+pub type FirmwareVariableDirectory = String;
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct HomeLink {
+    pub user_name: signal_lojix::UserName,
+    pub home_link_path: HomeLinkPath,
+}
+#[rustfmt::skip]
+pub type HomeLinkPath = String;
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct AppliedReconciliation {
+    pub deployment_record: signal_lojix::DeploymentRecord,
+    pub generation: signal_lojix::Generation,
+    pub node_observation: NodeObservation,
+    pub generation_identifier_vector: std::vec::Vec<signal_lojix::GenerationIdentifier>,
+    pub database_marker: signal_lojix::DatabaseMarker,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct RejectedReconciliation {
+    pub reconcile_rejection_reason: ReconcileRejectionReason,
+    pub node_observation_option: std::option::Option<NodeObservation>,
+    pub database_marker: signal_lojix::DatabaseMarker,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum ReconcileRejectionReason {
+    NodeUnknown,
+    DeploymentUnknown,
+    NodeMismatch,
+    NotFailedLiveActivation,
+    GenerationRecorded,
+    DeploymentInFlight,
+    ObservationSourceInvalid,
+    NodeUnreadable,
+    ClosureNotLive,
+    InternalError,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct NodeObservation {
+    pub running_system: RunningSystem,
+    pub system_profile: SystemProfile,
+    pub boot_selection: BootSelection,
+    pub home_observation_vector: std::vec::Vec<HomeObservation>,
+}
+#[rustfmt::skip]
+pub type RunningSystem = LinkReading;
+#[rustfmt::skip]
+pub type SystemProfile = LinkReading;
+#[rustfmt::skip]
+pub type SelectedSystem = LinkReading;
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum LinkReading {
+    Closure,
+    Other(ObservedPath),
+    Unreadable(ObservationFailure),
+}
+#[rustfmt::skip]
+pub type ObservedPath = String;
+#[rustfmt::skip]
+pub type ObservationFailure = String;
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct BootSelection {
+    pub loader_default_entry_option: std::option::Option<LoaderDefaultEntry>,
+    pub firmware_default_entry_option: std::option::Option<FirmwareDefaultEntry>,
+    pub firmware_one_shot_entry_option: std::option::Option<FirmwareOneShotEntry>,
+    pub selected_system: SelectedSystem,
+}
+#[rustfmt::skip]
+pub type LoaderDefaultEntry = String;
+#[rustfmt::skip]
+pub type FirmwareDefaultEntry = String;
+#[rustfmt::skip]
+pub type FirmwareOneShotEntry = String;
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct HomeObservation {
+    pub user_name: signal_lojix::UserName,
+    pub home_reading: HomeReading,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub enum HomeReading {
+    Embedded(ObservedPath),
+    NotEmbedded(ObservedPath),
+    Unreadable(ObservationFailure),
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum Query {
     Configure(signal_lojix::LojixNexusConfiguration),
     ReverseConfiguration,
@@ -322,6 +451,7 @@ pub enum Query {
     Test(TestRequest),
     Unpin(UnpinRequest),
     Archive(ArchiveRequest),
+    Reconcile(ReconcileRequest),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -344,4 +474,6 @@ pub enum Response {
     Retired(AppliedRetire),
     Archived(AppliedArchive),
     ArchiveRejected(RejectedArchive),
+    Reconciled(AppliedReconciliation),
+    ReconcileRejected(RejectedReconciliation),
 }

@@ -78,7 +78,7 @@ Signal
   HomeLinkPath.String
   AppliedReconciliation.{ DeploymentRecord Generation NodeObservation Vector<GenerationIdentifier> DatabaseMarker }
   RejectedReconciliation.{ ReconcileRejectionReason Option<NodeObservation> DatabaseMarker }
-  ReconcileRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch NotFailedLiveActivation GenerationRecorded DeploymentInFlight ObservationSourceInvalid NodeUnreadable ClosureNotLive InternalError ]
+  ReconcileRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch NotLiveActivation GenerationRecorded DeploymentInFlight ObservationSourceInvalid NodeUnreadable ClosureNotLive InternalError ClosureUnbound DeploymentSuperseded ]
   NodeObservation.{ RunningSystem SystemProfile BootSelection Vector<HomeObservation> }
   RunningSystem.LinkReading
   SystemProfile.LinkReading

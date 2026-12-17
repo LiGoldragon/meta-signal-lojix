@@ -817,13 +817,15 @@ fn reconcile_responses() -> Vec<Response> {
         (ReconcileRejectionReason::NodeUnknown, false),
         (ReconcileRejectionReason::DeploymentUnknown, false),
         (ReconcileRejectionReason::NodeMismatch, false),
-        (ReconcileRejectionReason::NotFailedLiveActivation, false),
+        (ReconcileRejectionReason::NotLiveActivation, false),
         (ReconcileRejectionReason::GenerationRecorded, false),
         (ReconcileRejectionReason::DeploymentInFlight, false),
         (ReconcileRejectionReason::ObservationSourceInvalid, false),
         (ReconcileRejectionReason::NodeUnreadable, true),
         (ReconcileRejectionReason::ClosureNotLive, true),
         (ReconcileRejectionReason::InternalError, false),
+        (ReconcileRejectionReason::ClosureUnbound, false),
+        (ReconcileRejectionReason::DeploymentSuperseded, false),
     ] {
         responses.push(Response::ReconcileRejected(RejectedReconciliation {
             reconcile_rejection_reason,
@@ -905,20 +907,27 @@ fn reconcile_is_appended_after_every_existing_request_and_reply() {
     );
 
     let tags: Vec<u8> = reconcile_responses().iter().map(archived_tag).collect();
-    assert_eq!(tags, [vec![17], vec![18; 10]].concat());
+    assert_eq!(tags, [vec![17], vec![18; 12]].concat());
 
     let reasons = [
         ReconcileRejectionReason::NodeUnknown,
         ReconcileRejectionReason::DeploymentUnknown,
         ReconcileRejectionReason::NodeMismatch,
-        ReconcileRejectionReason::NotFailedLiveActivation,
+        ReconcileRejectionReason::NotLiveActivation,
         ReconcileRejectionReason::GenerationRecorded,
         ReconcileRejectionReason::DeploymentInFlight,
         ReconcileRejectionReason::ObservationSourceInvalid,
         ReconcileRejectionReason::NodeUnreadable,
         ReconcileRejectionReason::ClosureNotLive,
         ReconcileRejectionReason::InternalError,
+        ReconcileRejectionReason::ClosureUnbound,
+        ReconcileRejectionReason::DeploymentSuperseded,
     ];
     let tags: Vec<u8> = reasons.iter().map(archived_tag).collect();
-    assert_eq!(tags, (0..10).collect::<Vec<u8>>());
+    assert_eq!(tags, (0..12).collect::<Vec<u8>>());
+    assert_eq!(archived_tag(&ReconcileRejectionReason::ClosureUnbound), 10);
+    assert_eq!(
+        archived_tag(&ReconcileRejectionReason::DeploymentSuperseded),
+        11
+    );
 }

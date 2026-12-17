@@ -1,3 +1,18 @@
+# 0.14.8 to 0.14.9
+
+`ReconcileRejectionReason` gains two reasons, appended last so every
+discriminant stays: `ClosureUnbound`, Lojix holds nothing binding the request's
+closure to the deployment, neither a failed receipt naming the switch of that
+closure nor a recorded generation of it; and `DeploymentSuperseded`, a later
+deployment of the node activates, admitted before the read or during it. The
+fourth reason, `NotFailedLiveActivation`, is renamed `NotLiveActivation`, at
+the same place: a Reconcile now also takes a host `ActivateNow` that
+succeeded, whose generation is recorded Current, and ends the BootPendings
+staged before it that its node's boot loader no longer selects; it refuses any
+other deployment. The binary encoding is unchanged; the text of that reason is
+not. The Horizon and ordinary Signal pins are unchanged. Move the daemon and
+both clients together. This is not a Lojix store migration.
+
 # 0.14.7 to 0.14.8
 
 The owner contract gains one request and two replies, each appended last so

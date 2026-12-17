@@ -374,13 +374,15 @@ pub enum ReconcileRejectionReason {
     NodeUnknown,
     DeploymentUnknown,
     NodeMismatch,
-    NotFailedLiveActivation,
+    NotLiveActivation,
     GenerationRecorded,
     DeploymentInFlight,
     ObservationSourceInvalid,
     NodeUnreadable,
     ClosureNotLive,
     InternalError,
+    ClosureUnbound,
+    DeploymentSuperseded,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]

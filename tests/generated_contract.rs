@@ -225,6 +225,74 @@ fn peer_bytes_preserve_nonempty_secret_reference() {
     assert_eq!(received.restore().expect("restore deployment query"), query);
 }
 
+#[test]
+fn archived_host_query_is_byte_identical_to_0_14_9() {
+    let legacy = include_bytes!("fixtures/deploy-host.bin");
+    let current = deployment_with_secret_reference();
+    let sent = current.signalize().expect("archive Host request");
+    assert_eq!(sent.bytes(), legacy);
+    let received = Signal::<Query>::from(legacy.to_vec());
+    assert_eq!(received.restore().expect("restore old Host query"), current);
+}
+
+#[test]
+fn archived_retired_deploy_tags_remain_distinct_from_active_host() {
+    use meta_signal_lojix::{ActualizedDeploySubmission, DeploySubmission, HostDeployment};
+    use signal_lojix::ActivationBackend;
+
+    let retired_environment = include_bytes!("fixtures/deploy-user-environment.bin");
+    let retired_backend = include_bytes!("fixtures/deploy-host-retired-backend.bin");
+    let environment_request = Signal::<Query>::from(retired_environment.to_vec())
+        .restore()
+        .expect("restore old deployment tag as an opaque reservation");
+    let backend_request = Signal::<Query>::from(retired_backend.to_vec())
+        .restore()
+        .expect("restore old backend tag as an explicit reservation");
+    assert!(matches!(
+        environment_request,
+        Query::Deploy(ActualizedDeploySubmission {
+            deploy_submission: DeploySubmission::ReservedDeploy(_),
+            horizon_definition_option: Some(_),
+        })
+    ));
+    assert!(matches!(
+        backend_request,
+        Query::Deploy(ActualizedDeploySubmission {
+            deploy_submission: DeploySubmission::Host(HostDeployment {
+                activation_backend: ActivationBackend::ReservedActivationBackend,
+                ..
+            }),
+            horizon_definition_option: Some(_),
+        })
+    ));
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn old_host_datom_still_composes_but_retired_deploy_text_does_not() {
+    use datom_codec::{Actualizing, Budget, Potential};
+    use meta_signal_lojix::{ClientQuery, DeploySubmission};
+    use protos::ReaderBudget;
+
+    let compose = |text: &str| {
+        Potential::<ClientQuery>::from(text.to_owned()).actualize(&mut Budget {
+            remaining: 4_096,
+            reader: ReaderBudget { remaining: 4_096 },
+            depth: 0,
+            maximum_depth: 256,
+        })
+    };
+    let host = "Deploy.Host.{ production.eu node-a BaseHost proposal.datom NoSecrets github:example/system { ssh-ng://builder.invalid root@node.invalid } Direct { checks.fixture } NixosSystemdBootV1 Realize ResolveAndRecord None [] }";
+    let stale = "Deploy.UserEnvironment.{ production.eu node-a fixture-user proposal.datom NoSecrets github:example/system { ssh-ng://builder.invalid root@node.invalid } Direct { checks.fixture } HomeManagerNixProfileV1 ActivateNow ResolveAndRecord None [] }";
+    assert!(matches!(
+        compose(host),
+        Ok(ClientQuery::Deploy(DeploySubmission::Host(_)))
+    ));
+    assert!(compose(stale).is_err());
+    assert!(compose(&host.replace("NixosSystemdBootV1", "HomeManagerNixProfileV1")).is_err());
+    assert!(compose("Deploy.ReservedDeploy.{}").is_err());
+}
+
 #[cfg(feature = "datom")]
 #[test]
 fn peer_bytes_restore_gold_opencode_testing_decimal_location() {
@@ -444,11 +512,13 @@ fn client_query_keeps_the_authored_pre_actualization_shape() {
 fn a_deploy_refusal_that_names_no_deployment_crosses_peer_bytes() {
     use meta_signal_lojix::{DeployRefusalReason, RefusedDeploy};
 
-    for deploy_refusal_reason in [
-        DeployRefusalReason::ContinuationBudgetExhausted,
-        DeployRefusalReason::NoCorrelatedDeployment,
-        DeployRefusalReason::DurableWriteFailed,
+    for (archived_reason_tag, deploy_refusal_reason) in [
+        (0, DeployRefusalReason::ContinuationBudgetExhausted),
+        (1, DeployRefusalReason::NoCorrelatedDeployment),
+        (2, DeployRefusalReason::DurableWriteFailed),
+        (3, DeployRefusalReason::UnsupportedDeployAction),
     ] {
+        assert_eq!(archived_tag(&deploy_refusal_reason), archived_reason_tag);
         let response = Response::DeployRefused(RefusedDeploy {
             deploy_refusal_reason,
             database_marker: DatabaseMarker {

@@ -2,25 +2,6 @@
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
-pub struct UserEnvironmentDeployment {
-    pub cluster_name: signal_lojix::ClusterName,
-    pub node_name: signal_lojix::NodeName,
-    pub user_name: signal_lojix::UserName,
-    pub proposal_source: signal_lojix::ProposalSource,
-    pub secrets_input: signal_lojix::SecretsInput,
-    pub flake_reference: signal_lojix::FlakeReference,
-    pub deployment_transport: signal_lojix::DeploymentTransport,
-    pub deployment_input_mode: signal_lojix::DeploymentInputMode,
-    pub deployment_output_selector: signal_lojix::DeploymentOutputSelector,
-    pub activation_backend: signal_lojix::ActivationBackend,
-    pub user_environment_action: signal_lojix::UserEnvironmentAction,
-    pub source_revision_policy: signal_lojix::SourceRevisionPolicy,
-    pub nix_builder_spec_option: std::option::Option<signal_lojix::NixBuilderSpec>,
-    pub extra_substituter_vector: std::vec::Vec<ExtraSubstituter>,
-}
-#[rustfmt::skip]
-#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub struct HostDeployment {
     pub cluster_name: signal_lojix::ClusterName,
     pub node_name: signal_lojix::NodeName,
@@ -124,6 +105,7 @@ pub enum DeployRefusalReason {
     ContinuationBudgetExhausted,
     NoCorrelatedDeployment,
     DurableWriteFailed,
+    UnsupportedDeployAction,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -215,7 +197,7 @@ pub struct UserEnvironmentRetirement {
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum DeploySubmission {
-    UserEnvironment(UserEnvironmentDeployment),
+    ReservedDeploy(crate::ReservedDeployArchive),
     Host(HostDeployment),
 }
 #[rustfmt::skip]

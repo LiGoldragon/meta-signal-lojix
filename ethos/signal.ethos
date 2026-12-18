@@ -1,7 +1,7 @@
 ; Privileged Lojix query and response contract.
 Signal
 
-[ horizon_lib:[ HorizonDefinition ] signal_lojix:[ UserEnvironmentAction GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile ActivationBackend HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
+[ crate:[ ReservedDeployArchive ] horizon_lib:[ HorizonDefinition ] signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile ActivationBackend HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
 
 [ Configure.LojixNexusConfiguration
   ReverseConfiguration
@@ -33,8 +33,7 @@ Signal
   Reconciled.AppliedReconciliation
   ReconcileRejected.RejectedReconciliation ]
 
-[ UserEnvironmentDeployment.{ ClusterName NodeName UserName ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend UserEnvironmentAction SourceRevisionPolicy Option<NixBuilderSpec> Vector<ExtraSubstituter> }
-  HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> Vector<ExtraSubstituter> }
+[ HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> Vector<ExtraSubstituter> }
   ActualizedDeploySubmission.{ DeploySubmission Option<HorizonDefinition> }
   ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest Archive.ArchiveRequest Reconcile.ReconcileRequest ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
@@ -44,7 +43,7 @@ Signal
   RejectedTest.{ TestRejectionReason DatabaseMarker }
   RejectedDeploy.{ DeploymentRecord }
   RefusedDeploy.{ DeployRefusalReason DatabaseMarker }
-  DeployRefusalReason.[ ContinuationBudgetExhausted NoCorrelatedDeployment DurableWriteFailed ]
+  DeployRefusalReason.[ ContinuationBudgetExhausted NoCorrelatedDeployment DurableWriteFailed UnsupportedDeployAction ]
   UnpinRejectionReason.[ GenerationNotPinned PinLabelUnknown InternalError NodeUnknown EnvironmentRetirementInFlight ]
   PinRequest.{ ClusterName NodeName GenerationIdentifier PinLabel }
   RejectedUnpin.{ UnpinRejectionReason DatabaseMarker }
@@ -56,7 +55,8 @@ Signal
   RetirementRequest.[ Generation.GenerationRetirement UserEnvironment.UserEnvironmentRetirement ]
   GenerationRetirement.{ ClusterName NodeName GenerationIdentifier }
   UserEnvironmentRetirement.{ ClusterName NodeName UserName DeploymentTransport }
-  DeploySubmission.[ UserEnvironment.UserEnvironmentDeployment Host.HostDeployment ]
+  ; The old tag and payload width remain reserved solely for archive compatibility.
+  DeploySubmission.[ ReservedDeploy.ReservedDeployArchive Host.HostDeployment ]
   QuickCheck.Vector<NodeName>
   AcceptedTest.{ TestRunIdentifier DatabaseMarker }
   AppliedUnpin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }

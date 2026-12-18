@@ -1,3 +1,12 @@
+# 0.14.9 to 0.14.10
+
+`Deploy.UserEnvironment` is removed. Its archive tag and payload width
+remain reserved so existing `Deploy.Host` archives and Datom text keep
+their format. A request using either reserved deploy tag is refused before
+admission; `DeployRefusalReason` gains the appended `UnsupportedDeployAction`.
+Historical deployment records and `Retire.UserEnvironment` are unchanged.
+Move the daemon and owner clients together. This is not a store migration.
+
 # 0.14.8 to 0.14.9
 
 `ReconcileRejectionReason` gains two reasons, appended last so every

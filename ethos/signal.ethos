@@ -1,13 +1,13 @@
 ; Privileged Lojix query and response contract.
 Signal
 
-[ :crate:[ ReservedDeployArchive ] :horizon_lib:[ HorizonDefinition ] :signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile ActivationBackend HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
+[ :horizon_lib:[ HorizonDefinition ] :signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
 
 [ Configure.LojixNexusConfiguration
   ReverseConfiguration
   Retire.RetirementRequest
   Pin.PinRequest
-  Deploy.ActualizedDeploySubmission
+  Deploy.ActualizedDeployment
   Test.TestRequest
   Unpin.UnpinRequest
   SetTargetTool.TargetToolSetting
@@ -38,9 +38,9 @@ Signal
   ArchiveRejected.RejectedArchive
   ReconcileRejected.RejectedReconciliation ]
 
-[ HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
-  ActualizedDeploySubmission.{ DeploySubmission Option<HorizonDefinition> }
-  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools Archive.ArchiveRequest Reconcile.ReconcileRequest ]
+[ HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
+  ActualizedDeployment.{ HostDeployment Option<HorizonDefinition> }
+  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.HostDeployment Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools Archive.ArchiveRequest Reconcile.ReconcileRequest ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
   NodeSelection.[ All Nodes.⟦NodeName⟧ ]
@@ -64,8 +64,6 @@ Signal
   RetirementRequest.[ Generation.GenerationRetirement UserEnvironment.UserEnvironmentRetirement ]
   GenerationRetirement.{ ClusterName NodeName GenerationIdentifier }
   UserEnvironmentRetirement.{ ClusterName NodeName UserName DeploymentTransport }
-  ; The retired first case retains its original archive width and tag.
-  DeploySubmission.[ ReservedDeploy.ReservedDeployArchive Host.HostDeployment ]
   QuickCheck.⟦NodeName⟧
   AcceptedTest.{ TestRunIdentifier DatabaseMarker }
   AppliedUnpin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
@@ -74,11 +72,10 @@ Signal
   MarkedRetireRejection.{ RetireRejectionReason DatabaseMarker }
   AppliedRetire.{ GenerationIdentifier GenerationSlot DatabaseMarker }
   TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile }
-  LoginctlPath.String
   SystemdRunPath.String
   BashPath.String
-  TargetToolSetting.[ Loginctl.LoginctlPath SystemdRun.SystemdRunPath Bash.BashPath ]
-  TargetTools.{ Option<LoginctlPath> Option<SystemdRunPath> Option<BashPath> }
+  TargetToolSetting.[ SystemdRun.SystemdRunPath Bash.BashPath ]
+  TargetTools.{ Option<SystemdRunPath> Option<BashPath> }
   TargetToolsRejectionReason.[ StoreUnwritable StoreUnreadable ]
   ArchiveRequest.{ ClusterName NodeName DeploymentIdentifier }
   AppliedArchive.{ DeploymentRecord DatabaseMarker }
@@ -100,8 +97,11 @@ Signal
   LinkReading.[ Closure Other.ObservedPath Unreadable.ObservationFailure ]
   ObservedPath.String
   ObservationFailure.String
-  NodeObservation.{ LinkReading LinkReading BootSelection ⟦HomeObservation⟧ }
-  BootSelection.{ Option<LoaderDefaultEntry> Option<FirmwareDefaultEntry> Option<FirmwareOneShotEntry> LinkReading }
+  NodeObservation.{ RunningSystem SystemProfile BootSelection ⟦HomeObservation⟧ }
+  RunningSystem.{ LinkReading }
+  SystemProfile.{ LinkReading }
+  SelectedSystem.{ LinkReading }
+  BootSelection.{ Option<LoaderDefaultEntry> Option<FirmwareDefaultEntry> Option<FirmwareOneShotEntry> SelectedSystem }
   LoaderDefaultEntry.String
   FirmwareDefaultEntry.String
   FirmwareOneShotEntry.String

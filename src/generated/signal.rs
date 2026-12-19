@@ -23,7 +23,6 @@ pub struct HostDeployment {
     pub deployment_transport: signal_lojix::DeploymentTransport,
     pub deployment_input_mode: signal_lojix::DeploymentInputMode,
     pub deployment_output_selector: signal_lojix::DeploymentOutputSelector,
-    pub activation_backend: signal_lojix::ActivationBackend,
     pub host_deploy_action: signal_lojix::HostDeployAction,
     pub source_revision_policy: signal_lojix::SourceRevisionPolicy,
     pub nix_builder_spec_option: core::option::Option<signal_lojix::NixBuilderSpec>,
@@ -35,8 +34,8 @@ pub struct HostDeployment {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub struct ActualizedDeploySubmission {
-    pub deploy_submission: DeploySubmission,
+pub struct ActualizedDeployment {
+    pub host_deployment: HostDeployment,
     pub horizon_definition_option: core::option::Option<horizon_lib::HorizonDefinition>,
 }
 #[rustfmt::skip]
@@ -50,7 +49,7 @@ pub enum ClientQuery {
     ReverseConfiguration,
     Retire(RetirementRequest),
     Pin(PinRequest),
-    Deploy(DeploySubmission),
+    Deploy(HostDeployment),
     Test(TestRequest),
     Unpin(UnpinRequest),
     SetTargetTool(TargetToolSetting),
@@ -315,16 +314,6 @@ pub struct UserEnvironmentRetirement {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub enum DeploySubmission {
-    ReservedDeploy(crate::ReservedDeployArchive),
-    Host(HostDeployment),
-}
-#[rustfmt::skip]
-#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(
-    feature = "datom",
-    derive(datom_codec::Datomizable, datom_codec::Compositional)
-)]
 pub struct QuickCheck(pub alloc::vec::Vec<signal_lojix::NodeName>);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -414,13 +403,6 @@ pub struct TestRun {
     feature = "datom",
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
-pub struct LoginctlPath(pub alloc::string::String);
-#[rustfmt::skip]
-#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-#[cfg_attr(
-    feature = "datom",
-    derive(datom_codec::Datomizable, datom_codec::Compositional)
-)]
 pub struct SystemdRunPath(pub alloc::string::String);
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -436,7 +418,6 @@ pub struct BashPath(pub alloc::string::String);
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
 pub enum TargetToolSetting {
-    Loginctl(LoginctlPath),
     SystemdRun(SystemdRunPath),
     Bash(BashPath),
 }
@@ -447,7 +428,6 @@ pub enum TargetToolSetting {
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
 pub struct TargetTools {
-    pub loginctl_path_option: core::option::Option<LoginctlPath>,
     pub systemd_run_path_option: core::option::Option<SystemdRunPath>,
     pub bash_path_option: core::option::Option<BashPath>,
 }
@@ -680,10 +660,37 @@ pub struct ObservationFailure(pub alloc::string::String);
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
 pub struct NodeObservation {
-    pub first_link_reading: LinkReading,
-    pub second_link_reading: LinkReading,
+    pub running_system: RunningSystem,
+    pub system_profile: SystemProfile,
     pub boot_selection: BootSelection,
     pub home_observation_vector: alloc::vec::Vec<HomeObservation>,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct RunningSystem {
+    pub link_reading: LinkReading,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct SystemProfile {
+    pub link_reading: LinkReading,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct SelectedSystem {
+    pub link_reading: LinkReading,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -695,7 +702,7 @@ pub struct BootSelection {
     pub loader_default_entry_option: core::option::Option<LoaderDefaultEntry>,
     pub firmware_default_entry_option: core::option::Option<FirmwareDefaultEntry>,
     pub firmware_one_shot_entry_option: core::option::Option<FirmwareOneShotEntry>,
-    pub link_reading: LinkReading,
+    pub selected_system: SelectedSystem,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -750,7 +757,7 @@ pub enum Input {
     ReverseConfiguration,
     Retire(RetirementRequest),
     Pin(PinRequest),
-    Deploy(ActualizedDeploySubmission),
+    Deploy(ActualizedDeployment),
     Test(TestRequest),
     Unpin(UnpinRequest),
     SetTargetTool(TargetToolSetting),
@@ -805,7 +812,7 @@ pub trait Answering {
     fn pin(&self, pin_request: &PinRequest) -> core::result::Result<AppliedPin, Output>;
     fn deploy(
         &self,
-        actualized_deploy_submission: &ActualizedDeploySubmission,
+        actualized_deployment: &ActualizedDeployment,
     ) -> core::result::Result<DeployHandle, Output>;
     fn test(
         &self,

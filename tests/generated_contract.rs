@@ -41,34 +41,31 @@ fn user_environment_retirement_query() -> Input {
 }
 
 fn deployment_with_secret_reference() -> Input {
-    Input::Deploy(meta_signal_lojix::ActualizedDeploySubmission {
-        deploy_submission: meta_signal_lojix::DeploySubmission::Host(
-            meta_signal_lojix::HostDeployment {
-                cluster_name: signal_lojix::ClusterName("production.eu".into()),
-                node_name: signal_lojix::NodeName("node-a".into()),
-                host_composition: signal_lojix::HostComposition::BaseHost,
-                proposal_source: signal_lojix::ProposalSource("proposal.datom".into()),
-                secrets_input: signal_lojix::SecretsInput::SecretsDirectory(
-                    signal_lojix::SecretsDirectory("fixture-secret-directory".into()),
-                ),
-                flake_reference: signal_lojix::FlakeReference("github:example/system".into()),
-                deployment_transport: signal_lojix::DeploymentTransport {
-                    nix_store_uri: signal_lojix::NixStoreUri("ssh-ng://builder.invalid".into()),
-                    ssh_destination: signal_lojix::SshDestination("root@node.invalid".into()),
-                },
-                deployment_input_mode: signal_lojix::DeploymentInputMode::Horizon,
-                deployment_output_selector: signal_lojix::DeploymentOutputSelector {
-                    flake_attribute: signal_lojix::FlakeAttribute(
-                        "nixosConfigurations.node.config.system.build.toplevel".into(),
-                    ),
-                },
-                activation_backend: signal_lojix::ActivationBackend::NixosSystemdBootV1,
-                host_deploy_action: signal_lojix::HostDeployAction::Realize,
-                source_revision_policy: signal_lojix::SourceRevisionPolicy::ResolveAndRecord,
-                nix_builder_spec_option: None,
-                extra_substituter_vector: vec![],
+    Input::Deploy(meta_signal_lojix::ActualizedDeployment {
+        host_deployment: meta_signal_lojix::HostDeployment {
+            cluster_name: signal_lojix::ClusterName("production.eu".into()),
+            node_name: signal_lojix::NodeName("node-a".into()),
+            host_composition: signal_lojix::HostComposition::BaseHost,
+            proposal_source: signal_lojix::ProposalSource("proposal.datom".into()),
+            secrets_input: signal_lojix::SecretsInput::SecretsDirectory(
+                signal_lojix::SecretsDirectory("fixture-secret-directory".into()),
+            ),
+            flake_reference: signal_lojix::FlakeReference("github:example/system".into()),
+            deployment_transport: signal_lojix::DeploymentTransport {
+                nix_store_uri: signal_lojix::NixStoreUri("ssh-ng://builder.invalid".into()),
+                ssh_destination: signal_lojix::SshDestination("root@node.invalid".into()),
             },
-        ),
+            deployment_input_mode: signal_lojix::DeploymentInputMode::Horizon,
+            deployment_output_selector: signal_lojix::DeploymentOutputSelector {
+                flake_attribute: signal_lojix::FlakeAttribute(
+                    "nixosConfigurations.node.config.system.build.toplevel".into(),
+                ),
+            },
+            host_deploy_action: signal_lojix::HostDeployAction::Realize,
+            source_revision_policy: signal_lojix::SourceRevisionPolicy::ResolveAndRecord,
+            nix_builder_spec_option: None,
+            extra_substituter_vector: vec![],
+        },
         horizon_definition_option: Some(minimal_horizon_definition()),
     })
 }
@@ -227,7 +224,6 @@ fn target_tool_operations_preserve_unusual_paths_and_absent_tools() {
     );
 
     let output = Output::TargetToolsRead(meta_signal_lojix::TargetTools {
-        loginctl_path_option: None,
         systemd_run_path_option: Some(meta_signal_lojix::SystemdRunPath(
             "/opt/custom/systemd-run".into(),
         )),
@@ -265,45 +261,6 @@ fn peer_bytes_preserve_nonempty_secret_reference() {
     assert_eq!(received.restore().expect("restore deployment query"), query);
 }
 
-#[test]
-fn retired_deploy_tags_restore_only_as_reserved_cases() {
-    use meta_signal_lojix::{ActualizedDeploySubmission, DeploySubmission, ReservedDeployArchive};
-    use signal_lojix::ActivationBackend;
-
-    for old_frame in [
-        include_bytes!("fixtures/deploy-user-environment.bin").as_slice(),
-        include_bytes!("fixtures/deploy-host-retired-backend.bin").as_slice(),
-    ] {
-        assert!(Signal::<Input>::from(old_frame.to_vec()).restore().is_err());
-    }
-
-    let archive = [0_u8; std::mem::size_of::<<ReservedDeployArchive as rkyv::Archive>::Archived>()];
-    let reserved =
-        rkyv::from_bytes::<ReservedDeployArchive, rkyv::rancor::Error>(&archive).unwrap();
-    let environment_request = Input::Deploy(ActualizedDeploySubmission {
-        deploy_submission: DeploySubmission::ReservedDeploy(reserved),
-        horizon_definition_option: None,
-    });
-    let mut backend_request = deployment_with_secret_reference();
-    let Input::Deploy(ActualizedDeploySubmission {
-        deploy_submission: DeploySubmission::Host(host),
-        ..
-    }) = &mut backend_request
-    else {
-        panic!("expected a host")
-    };
-    host.activation_backend = ActivationBackend::ReservedActivationBackend;
-    for request in [environment_request, backend_request] {
-        let bytes = request.signalize().unwrap();
-        assert_eq!(
-            Signal::<Input>::from(bytes.bytes().to_vec())
-                .restore()
-                .unwrap(),
-            request
-        );
-    }
-}
-
 #[cfg(feature = "datom")]
 #[test]
 fn retired_deploy_datom_spelling_is_not_accepted() {
@@ -322,6 +279,7 @@ fn retired_deploy_datom_spelling_is_not_accepted() {
     let retired = "Deploy.UserEnvironment.{ production.eu node-a fixture-user proposal.datom NoSecrets github:example/system { ssh-ng://builder.invalid root@node.invalid } Horizon { checks.fixture } HomeManagerNixProfileV1 ActivateNow ResolveAndRecord None [] }";
     assert!(compose(retired).is_err());
     assert!(compose("Deploy.ReservedDeploy.{}").is_err());
+    assert!(compose("SetTargetTool.Loginctl./bin/loginctl").is_err());
 }
 
 #[cfg(feature = "datom")]
@@ -392,32 +350,29 @@ fn assert_deployment_crosses_archive_and_datom(definition: horizon_lib::HorizonD
     use datom_codec::{Actualizing, Budget, Datomizable, Potential};
     use protos::{Protosizable, ReaderBudget, Textualizable};
 
-    let query = Input::Deploy(meta_signal_lojix::ActualizedDeploySubmission {
-        deploy_submission: meta_signal_lojix::DeploySubmission::Host(
-            meta_signal_lojix::HostDeployment {
-                cluster_name: signal_lojix::ClusterName("production.eu".into()),
-                node_name: signal_lojix::NodeName("opencode-test".into()),
-                host_composition: signal_lojix::HostComposition::BaseHost,
-                proposal_source: signal_lojix::ProposalSource("proposal.datom".into()),
-                secrets_input: signal_lojix::SecretsInput::NoSecrets,
-                flake_reference: signal_lojix::FlakeReference("github:example/system".into()),
-                deployment_transport: signal_lojix::DeploymentTransport {
-                    nix_store_uri: signal_lojix::NixStoreUri("ssh-ng://builder.invalid".into()),
-                    ssh_destination: signal_lojix::SshDestination("root@node.invalid".into()),
-                },
-                deployment_input_mode: signal_lojix::DeploymentInputMode::Horizon,
-                deployment_output_selector: signal_lojix::DeploymentOutputSelector {
-                    flake_attribute: signal_lojix::FlakeAttribute(
-                        "checks.x86_64-linux.contract".into(),
-                    ),
-                },
-                activation_backend: signal_lojix::ActivationBackend::NixosSystemdBootV1,
-                host_deploy_action: signal_lojix::HostDeployAction::Realize,
-                source_revision_policy: signal_lojix::SourceRevisionPolicy::RequireImmutable,
-                nix_builder_spec_option: None,
-                extra_substituter_vector: vec![],
+    let query = Input::Deploy(meta_signal_lojix::ActualizedDeployment {
+        host_deployment: meta_signal_lojix::HostDeployment {
+            cluster_name: signal_lojix::ClusterName("production.eu".into()),
+            node_name: signal_lojix::NodeName("opencode-test".into()),
+            host_composition: signal_lojix::HostComposition::BaseHost,
+            proposal_source: signal_lojix::ProposalSource("proposal.datom".into()),
+            secrets_input: signal_lojix::SecretsInput::NoSecrets,
+            flake_reference: signal_lojix::FlakeReference("github:example/system".into()),
+            deployment_transport: signal_lojix::DeploymentTransport {
+                nix_store_uri: signal_lojix::NixStoreUri("ssh-ng://builder.invalid".into()),
+                ssh_destination: signal_lojix::SshDestination("root@node.invalid".into()),
             },
-        ),
+            deployment_input_mode: signal_lojix::DeploymentInputMode::Horizon,
+            deployment_output_selector: signal_lojix::DeploymentOutputSelector {
+                flake_attribute: signal_lojix::FlakeAttribute(
+                    "checks.x86_64-linux.contract".into(),
+                ),
+            },
+            host_deploy_action: signal_lojix::HostDeployAction::Realize,
+            source_revision_policy: signal_lojix::SourceRevisionPolicy::RequireImmutable,
+            nix_builder_spec_option: None,
+            extra_substituter_vector: vec![],
+        },
         horizon_definition_option: Some(definition),
     });
     let sent = query.signalize().expect("signalize Gold definition");
@@ -514,7 +469,7 @@ fn client_query_keeps_the_authored_pre_actualization_shape() {
     let Input::Deploy(actualized) = wire else {
         unreachable!()
     };
-    let client = meta_signal_lojix::ClientQuery::Deploy(actualized.deploy_submission);
+    let client = meta_signal_lojix::ClientQuery::Deploy(actualized.host_deployment);
     let rendered = client.clone().datomize(vec![]).protosize().textualize();
     let restored = Potential::<meta_signal_lojix::ClientQuery>::from(rendered)
         .actualize(&mut Budget {
@@ -756,15 +711,21 @@ fn generation() -> signal_lojix::Generation {
 
 fn node_observation() -> meta_signal_lojix::NodeObservation {
     meta_signal_lojix::NodeObservation {
-        first_link_reading: meta_signal_lojix::LinkReading::Closure,
-        second_link_reading: meta_signal_lojix::LinkReading::Other(
-            meta_signal_lojix::ObservedPath("/nix/var/nix/profiles/system".into()),
-        ),
+        running_system: meta_signal_lojix::RunningSystem {
+            link_reading: meta_signal_lojix::LinkReading::Closure,
+        },
+        system_profile: meta_signal_lojix::SystemProfile {
+            link_reading: meta_signal_lojix::LinkReading::Other(meta_signal_lojix::ObservedPath(
+                "/nix/var/nix/profiles/system".into(),
+            )),
+        },
         boot_selection: meta_signal_lojix::BootSelection {
             loader_default_entry_option: None,
             firmware_default_entry_option: None,
             firmware_one_shot_entry_option: None,
-            link_reading: meta_signal_lojix::LinkReading::Closure,
+            selected_system: meta_signal_lojix::SelectedSystem {
+                link_reading: meta_signal_lojix::LinkReading::Closure,
+            },
         },
         home_observation_vector: vec![meta_signal_lojix::HomeObservation {
             user_name: signal_lojix::UserName("alice".into()),
@@ -815,7 +776,6 @@ fn every_output() -> Vec<(&'static str, Output)> {
         (
             "TargetToolSet",
             Output::TargetToolSet(TargetTools {
-                loginctl_path_option: None,
                 systemd_run_path_option: None,
                 bash_path_option: None,
             }),
@@ -823,7 +783,6 @@ fn every_output() -> Vec<(&'static str, Output)> {
         (
             "TargetToolsRead",
             Output::TargetToolsRead(TargetTools {
-                loginctl_path_option: None,
                 systemd_run_path_option: None,
                 bash_path_option: None,
             }),
@@ -979,7 +938,7 @@ impl meta_signal_lojix::Answering for AcceptingNexus {
 
     fn deploy(
         &self,
-        _actualized_deploy_submission: &meta_signal_lojix::ActualizedDeploySubmission,
+        _actualized_deploy_submission: &meta_signal_lojix::ActualizedDeployment,
     ) -> Result<meta_signal_lojix::DeployHandle, Output> {
         Ok(deploy_handle())
     }
@@ -1003,7 +962,6 @@ impl meta_signal_lojix::Answering for AcceptingNexus {
         _target_tool_setting: &meta_signal_lojix::TargetToolSetting,
     ) -> Result<meta_signal_lojix::TargetTools, Output> {
         Ok(meta_signal_lojix::TargetTools {
-            loginctl_path_option: None,
             systemd_run_path_option: None,
             bash_path_option: None,
         })
@@ -1011,7 +969,6 @@ impl meta_signal_lojix::Answering for AcceptingNexus {
 
     fn read_target_tools(&self) -> Result<meta_signal_lojix::TargetTools, Output> {
         Ok(meta_signal_lojix::TargetTools {
-            loginctl_path_option: None,
             systemd_run_path_option: None,
             bash_path_option: None,
         })
@@ -1056,8 +1013,8 @@ fn the_nth_output_answers_the_nth_input() {
             node_name: signal_lojix::NodeName("fixture-node".into()),
             pin_label: signal_lojix::PinLabel("release.candidate".into()),
         }),
-        Input::SetTargetTool(meta_signal_lojix::TargetToolSetting::Loginctl(
-            meta_signal_lojix::LoginctlPath("/bin/loginctl".into()),
+        Input::SetTargetTool(meta_signal_lojix::TargetToolSetting::SystemdRun(
+            meta_signal_lojix::SystemdRunPath("/bin/systemd-run".into()),
         )),
         Input::ReadTargetTools,
         Input::Archive(meta_signal_lojix::ArchiveRequest {

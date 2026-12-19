@@ -1,3 +1,18 @@
+# 0.15.5 — Host deployment and typed Reconcile evidence
+
+The deployment request is now `Deploy.{ host fields }`, not
+`Deploy.Host.{ ... }`. There is no backend position or standalone
+deployment action. This changes both the text and wire contract. Retirement
+of an existing user-environment generation is a separate cleanup request. Target tools are
+SystemdRun and Bash, the two tools effects use.
+
+Reconcile evidence distinguishes RunningSystem, SystemProfile and
+SelectedSystem. These fields carry the same LinkReading vocabulary,
+but the type names the source of each observation.
+
+Move these contracts with the daemon and clients. The old archive layout
+is not a wire compatibility contract.
+
 # 0.15.3 to 0.15.4
 
 Uses Horizon 0.25.0 (`cd345a7e`) alongside Signal Lojix 0.14.5.

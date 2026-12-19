@@ -1,7 +1,7 @@
 # meta-signal-lojix
 
 The privileged Signal contract for the Lojix deployment Nexus. The authored
-contract is `ethos/signal.ethos`; Ethos Zero generates its `Query`, `Response`,
+contract is `ethos/signal.ethos`; Ethos Zero generates its `Input`, `Output`,
 and named payload types and the build rejects stale generated Rust.
 
 The default crate provides portable rkyv `Signal<T>` bytes without Datom. The

@@ -1,3 +1,10 @@
+# 0.15.3 to 0.15.4
+
+Uses Horizon 0.25.0 (`cd345a7e`) alongside Signal Lojix 0.14.5.
+A fresh host submission embeds the current Horizon definition, including the
+media-center session and HomeRoot positions. No previous definition shape is
+accepted at owner ingress. Move the daemon and both clients together.
+
 # 0.15.2 to 0.15.3
 
 The matched ordinary Signal dependency is 0.14.4 at `37d67a00`. The meta

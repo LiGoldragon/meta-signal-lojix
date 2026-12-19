@@ -154,6 +154,8 @@ fn minimal_horizon_definition() -> horizon_lib::HorizonDefinition {
                 string: "internal.invalid".into(),
                 domain_name_vector: vec![],
             },
+            media_center_configuration_option: None,
+            home_root_option: None,
         },
         cluster_definition: horizon_lib::ClusterDefinition {
             cluster_name: horizon_lib::ClusterName("production.eu".into()),
@@ -265,34 +267,41 @@ fn peer_bytes_preserve_nonempty_secret_reference() {
 
 #[test]
 fn retired_deploy_tags_restore_only_as_reserved_cases() {
-    use meta_signal_lojix::{ActualizedDeploySubmission, DeploySubmission, HostDeployment};
+    use meta_signal_lojix::{ActualizedDeploySubmission, DeploySubmission, ReservedDeployArchive};
     use signal_lojix::ActivationBackend;
 
-    let retired_environment = include_bytes!("fixtures/deploy-user-environment.bin");
-    let retired_backend = include_bytes!("fixtures/deploy-host-retired-backend.bin");
-    let environment_request = Signal::<Input>::from(retired_environment.to_vec())
-        .restore()
-        .expect("restore old deploy case opaquely");
-    let backend_request = Signal::<Input>::from(retired_backend.to_vec())
-        .restore()
-        .expect("restore old backend tag as reserved");
-    assert!(matches!(
-        environment_request,
-        Input::Deploy(ActualizedDeploySubmission {
-            deploy_submission: DeploySubmission::ReservedDeploy(_),
-            horizon_definition_option: None,
-        })
-    ));
-    assert!(matches!(
-        backend_request,
-        Input::Deploy(ActualizedDeploySubmission {
-            deploy_submission: DeploySubmission::Host(HostDeployment {
-                activation_backend: ActivationBackend::ReservedActivationBackend,
-                ..
-            }),
-            horizon_definition_option: None,
-        })
-    ));
+    for old_frame in [
+        include_bytes!("fixtures/deploy-user-environment.bin").as_slice(),
+        include_bytes!("fixtures/deploy-host-retired-backend.bin").as_slice(),
+    ] {
+        assert!(Signal::<Input>::from(old_frame.to_vec()).restore().is_err());
+    }
+
+    let archive = [0_u8; std::mem::size_of::<<ReservedDeployArchive as rkyv::Archive>::Archived>()];
+    let reserved =
+        rkyv::from_bytes::<ReservedDeployArchive, rkyv::rancor::Error>(&archive).unwrap();
+    let environment_request = Input::Deploy(ActualizedDeploySubmission {
+        deploy_submission: DeploySubmission::ReservedDeploy(reserved),
+        horizon_definition_option: None,
+    });
+    let mut backend_request = deployment_with_secret_reference();
+    let Input::Deploy(ActualizedDeploySubmission {
+        deploy_submission: DeploySubmission::Host(host),
+        ..
+    }) = &mut backend_request
+    else {
+        panic!("expected a host")
+    };
+    host.activation_backend = ActivationBackend::ReservedActivationBackend;
+    for request in [environment_request, backend_request] {
+        let bytes = request.signalize().unwrap();
+        assert_eq!(
+            Signal::<Input>::from(bytes.bytes().to_vec())
+                .restore()
+                .unwrap(),
+            request
+        );
+    }
 }
 
 #[cfg(feature = "datom")]
@@ -591,8 +600,17 @@ fn a_deploy_refusal_renders_its_reason_in_datom() {
 
 #[cfg(feature = "datom")]
 #[test]
-fn horizon_0_23_capabilities_cross_archive_and_datom() {
+fn horizon_0_25_media_center_and_home_root_cross_owner_archive_and_datom() {
     let mut definition = minimal_horizon_definition();
+    definition
+        .horizon_configuration
+        .media_center_configuration_option = Some(horizon_lib::MediaCenterConfiguration {
+        user_name: horizon_lib::UserName("media-center".into()),
+        resident_terminal: horizon_lib::ResidentTerminal(1),
+        auxiliary_terminal: horizon_lib::AuxiliaryTerminal(8),
+        media_directory: horizon_lib::MediaDirectory(horizon_lib::HomePath("Media".into())),
+    });
+    definition.horizon_configuration.home_root_option = Some(horizon_lib::HomeRoot("/home".into()));
     definition.horizon_configuration.generic_nodes.0[0]
         .capabilities
         .0
@@ -606,9 +624,7 @@ fn horizon_0_23_capabilities_cross_archive_and_datom() {
                 limit: horizon_lib::Limit(horizon_lib::Percent(80)),
                 full_every: horizon_lib::FullEvery(horizon_lib::Days(30)),
             }),
-            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter {
-                media_center_startup: horizon_lib::MediaCenterStartup::ByHand,
-            }),
+            horizon_lib::NodeCapability::MediaCenter(horizon_lib::MediaCenter::Auxiliary),
         ]);
     definition.cluster_definition.users = horizon_lib::Users(vec![horizon_lib::UserDefinition {
         user_name: horizon_lib::UserName("li".into()),

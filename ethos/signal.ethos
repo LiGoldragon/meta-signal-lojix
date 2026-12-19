@@ -1,7 +1,7 @@
 ; Privileged Lojix query and response contract.
 Signal
 
-[ crate:[ ReservedDeployArchive ] horizon_lib:[ HorizonDefinition ] signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile ActivationBackend HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
+[ :crate:[ ReservedDeployArchive ] :horizon_lib:[ HorizonDefinition ] :signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile ActivationBackend HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
 
 [ Configure.LojixNexusConfiguration
   ReverseConfiguration
@@ -10,83 +10,98 @@ Signal
   Deploy.ActualizedDeploySubmission
   Test.TestRequest
   Unpin.UnpinRequest
+  SetTargetTool.TargetToolSetting
+  ReadTargetTools
   Archive.ArchiveRequest
   Reconcile.ReconcileRequest ]
 
 [ Configured.ConfigurationReceipt
-  ConfigurationRejected.ConfigurationRejection
   ConfigurationReversed.ConfigurationReceipt
+  Retired.AppliedRetire
+  Pinned.AppliedPin
+  DeployAccepted.DeployHandle
+  Tested.AcceptedTest
+  Unpinned.AppliedUnpin
+  TargetToolSet.TargetTools
+  TargetToolsRead.TargetTools
+  Archived.AppliedArchive
+  Reconciled.AppliedReconciliation
+  ConfigurationRejected.ConfigurationRejection
   PinRejected.RejectedPin
   DeployRejected.RejectedDeploy
   DeployRefused.RefusedDeploy
-  DeployAccepted.DeployHandle
   TestRejected.RejectedTest
-  Unpinned.AppliedUnpin
-  Tested.AcceptedTest
   UnpinRejected.RejectedUnpin
   DeployTerminal.DeploymentRecord
-  Pinned.AppliedPin
   RetireRejected.RejectedRetire
-  Retired.AppliedRetire
-  Archived.AppliedArchive
+  TargetToolsRejected.TargetToolsRejectionReason
   ArchiveRejected.RejectedArchive
-  Reconciled.AppliedReconciliation
   ReconcileRejected.RejectedReconciliation ]
 
-[ HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> Vector<ExtraSubstituter> }
+[ HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
   ActualizedDeploySubmission.{ DeploySubmission Option<HorizonDefinition> }
-  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest Archive.ArchiveRequest Reconcile.ReconcileRequest ]
+  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools Archive.ArchiveRequest Reconcile.ReconcileRequest ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
-  NodeSelection.[ All Nodes.Vector<NodeName> ]
+  NodeSelection.[ All Nodes.⟦NodeName⟧ ]
   RetireRejectionReason.[ NodeUnknown GenerationUnknown GenerationPinned InternalError GenerationActive EnvironmentRetirementInFlight ]
-  RejectedTest.{ TestRejectionReason DatabaseMarker }
+  RejectedTest.[ Marked.MarkedTestRejection CommitSequenceUnreadable ]
+  MarkedTestRejection.{ TestRejectionReason DatabaseMarker }
   RejectedDeploy.{ DeploymentRecord }
-  RefusedDeploy.{ DeployRefusalReason DatabaseMarker }
+  RefusedDeploy.[ Marked.MarkedDeployRefusal CommitSequenceUnreadable ]
+  MarkedDeployRefusal.{ DeployRefusalReason DatabaseMarker }
   DeployRefusalReason.[ ContinuationBudgetExhausted NoCorrelatedDeployment DurableWriteFailed UnsupportedDeployAction ]
   UnpinRejectionReason.[ GenerationNotPinned PinLabelUnknown InternalError NodeUnknown EnvironmentRetirementInFlight ]
   PinRequest.{ ClusterName NodeName GenerationIdentifier PinLabel }
-  RejectedUnpin.{ UnpinRejectionReason DatabaseMarker }
+  RejectedUnpin.[ Marked.MarkedUnpinRejection CommitSequenceUnreadable ]
+  MarkedUnpinRejection.{ UnpinRejectionReason DatabaseMarker }
   TestRequest.[ Run.TestRun Check.QuickCheck ]
-  RejectedPin.{ PinRejectionReason DatabaseMarker }
+  RejectedPin.[ Marked.MarkedPinRejection CommitSequenceUnreadable ]
+  MarkedPinRejection.{ PinRejectionReason DatabaseMarker }
   UnpinRequest.{ ClusterName NodeName PinLabel }
   ExtraSubstituter.{ String String }
   DeployHandle.{ DeploymentIdentifier DatabaseMarker }
   RetirementRequest.[ Generation.GenerationRetirement UserEnvironment.UserEnvironmentRetirement ]
   GenerationRetirement.{ ClusterName NodeName GenerationIdentifier }
   UserEnvironmentRetirement.{ ClusterName NodeName UserName DeploymentTransport }
-  ; The old tag and payload width remain reserved solely for archive compatibility.
+  ; The retired first case retains its original archive width and tag.
   DeploySubmission.[ ReservedDeploy.ReservedDeployArchive Host.HostDeployment ]
-  QuickCheck.Vector<NodeName>
+  QuickCheck.⟦NodeName⟧
   AcceptedTest.{ TestRunIdentifier DatabaseMarker }
   AppliedUnpin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   TestRejectionReason.[ SubstrateUnavailable NoTestDefaults ClusterUnknown HostDeclaresNoVmHost LiveNotYetEnabled NodeUnknown VmHostNotDeclaredForNode InternalError ]
-  RejectedRetire.{ RetireRejectionReason DatabaseMarker }
+  RejectedRetire.[ Marked.MarkedRetireRejection CommitSequenceUnreadable ]
+  MarkedRetireRejection.{ RetireRejectionReason DatabaseMarker }
   AppliedRetire.{ GenerationIdentifier GenerationSlot DatabaseMarker }
   TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile }
+  LoginctlPath.String
+  SystemdRunPath.String
+  BashPath.String
+  TargetToolSetting.[ Loginctl.LoginctlPath SystemdRun.SystemdRunPath Bash.BashPath ]
+  TargetTools.{ Option<LoginctlPath> Option<SystemdRunPath> Option<BashPath> }
+  TargetToolsRejectionReason.[ StoreUnwritable StoreUnreadable ]
   ArchiveRequest.{ ClusterName NodeName DeploymentIdentifier }
   AppliedArchive.{ DeploymentRecord DatabaseMarker }
-  RejectedArchive.{ ArchiveRejectionReason DatabaseMarker }
+  RejectedArchive.[ Marked.MarkedArchiveRejection CommitSequenceUnreadable ]
+  MarkedArchiveRejection.{ ArchiveRejectionReason DatabaseMarker }
   ArchiveRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch AlreadyTerminal NoDurableJob NotSameHostActivation ActivationUnitHeld ActivationUnitUnreadable InternalError DeploymentPipelineRunning ]
   ReconcileRequest.{ ClusterName NodeName DeploymentIdentifier ClosurePath DeploymentTransport NodeObservationSource }
-  NodeObservationSource.{ RunningSystemLink SystemProfileLink BootLoaderDirectory FirmwareVariableDirectory Vector<HomeLink> }
+  NodeObservationSource.{ RunningSystemLink SystemProfileLink BootLoaderDirectory FirmwareVariableDirectory ⟦HomeLink⟧ }
   RunningSystemLink.String
   SystemProfileLink.String
   BootLoaderDirectory.String
   FirmwareVariableDirectory.String
   HomeLink.{ UserName HomeLinkPath }
   HomeLinkPath.String
-  AppliedReconciliation.{ DeploymentRecord Generation NodeObservation Vector<GenerationIdentifier> DatabaseMarker }
-  RejectedReconciliation.{ ReconcileRejectionReason Option<NodeObservation> DatabaseMarker }
+  AppliedReconciliation.{ DeploymentRecord Generation NodeObservation ⟦GenerationIdentifier⟧ DatabaseMarker }
+  RejectedReconciliation.[ Marked.MarkedReconciliationRejection CommitSequenceUnreadable ]
+  MarkedReconciliationRejection.{ ReconcileRejectionReason Option<NodeObservation> DatabaseMarker }
   ReconcileRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch NotLiveActivation GenerationRecorded DeploymentInFlight ObservationSourceInvalid NodeUnreadable ClosureNotLive InternalError ClosureUnbound DeploymentSuperseded ]
-  NodeObservation.{ RunningSystem SystemProfile BootSelection Vector<HomeObservation> }
-  RunningSystem.LinkReading
-  SystemProfile.LinkReading
-  SelectedSystem.LinkReading
   LinkReading.[ Closure Other.ObservedPath Unreadable.ObservationFailure ]
   ObservedPath.String
   ObservationFailure.String
-  BootSelection.{ Option<LoaderDefaultEntry> Option<FirmwareDefaultEntry> Option<FirmwareOneShotEntry> SelectedSystem }
+  NodeObservation.{ LinkReading LinkReading BootSelection ⟦HomeObservation⟧ }
+  BootSelection.{ Option<LoaderDefaultEntry> Option<FirmwareDefaultEntry> Option<FirmwareOneShotEntry> LinkReading }
   LoaderDefaultEntry.String
   FirmwareDefaultEntry.String
   FirmwareOneShotEntry.String

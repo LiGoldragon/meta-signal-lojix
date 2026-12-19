@@ -1,84 +1,98 @@
-# 0.14.9 to 0.14.10
+# 0.15.2 to 0.15.3
 
-`Deploy.UserEnvironment` is removed. Its archive tag and payload width
-remain reserved so existing `Deploy.Host` archives and Datom text keep
-their format. A request using either reserved deploy tag is refused before
-admission; `DeployRefusalReason` gains the appended `UnsupportedDeployAction`.
-Historical deployment records and `Retire.UserEnvironment` are unchanged.
-Move the daemon and owner clients together. This is not a store migration.
+The matched ordinary Signal dependency is 0.14.4 at `37d67a00`. The meta
+contract adds the mainline `Archive` and `Reconcile` requests, results and
+typed observations, plus `UnsupportedDeployAction`. Inputs and successful
+outputs are paired in the authored order. Output discriminants shift where
+these cases are inserted; move the daemon and all privileged peers together.
 
-# 0.14.8 to 0.14.9
+The retired `Deploy.UserEnvironment` case remains only as the opaque
+`ReservedDeployArchive` reservation at its old tag and archive width. Its
+Datom spelling is not accepted and it cannot be admitted. Activation backend
+tag zero likewise remains reserved through the ordinary contract. The
+separate `RetirementRequest.UserEnvironment` operation remains available.
+This is a contract port only; it does not restore standalone Home deployment
+effects.
 
-`ReconcileRejectionReason` gains two reasons, appended last so every
-discriminant stays: `ClosureUnbound`, Lojix holds nothing binding the request's
-closure to the deployment, neither a failed receipt naming the switch of that
-closure nor a recorded generation of it; and `DeploymentSuperseded`, a later
-deployment of the node activates, admitted before the read or during it. The
-fourth reason, `NotFailedLiveActivation`, is renamed `NotLiveActivation`, at
-the same place: a Reconcile now also takes a host `ActivateNow` that
-succeeded, whose generation is recorded Current, and ends the BootPendings
-staged before it that its node's boot loader no longer selects; it refuses any
-other deployment. The binary encoding is unchanged; the text of that reason is
-not. The Horizon and ordinary Signal pins are unchanged. Move the daemon and
-both clients together. This is not a Lojix store migration.
+The Reconcile observation keeps one shared `LinkReading` type. Its positions
+read the running system, system profile and selected boot entry respectively.
+Archive and Reconcile refusals name no marker when the store cannot read it.
 
-# 0.14.7 to 0.14.8
+# 0.15.1 to 0.15.2
 
-The owner contract gains one request and two replies, each appended last so
-every existing discriminant stays. `Reconcile.ReconcileRequest` (also in
-`ClientQuery`) carries `ReconcileRequest.{ ClusterName NodeName
-DeploymentIdentifier ClosurePath DeploymentTransport NodeObservationSource }`,
-where `NodeObservationSource.{ RunningSystemLink SystemProfileLink
-BootLoaderDirectory FirmwareVariableDirectory Vector<HomeLink> }` names what
-the daemon reads on the node and `HomeLink.{ UserName HomeLinkPath }` one home
-link per user: `lojix-meta 'Reconcile.{ goldragon ouranos 1075
-/nix/store/04s8ri8h4nvx9ny1k75yfz5zqh1l1ad0-nixos-system-ouranos-27.05.20261201.c555305
-{ ssh-ng://root@ouranos.goldragon.criome root@ouranos.goldragon.criome }
-{ /run/current-system /nix/var/nix/profiles/system /boot/loader
-/sys/firmware/efi/efivars [ { li
-/home/li/.local/state/home-manager/gcroots/current-home } ] } }'`.
-The daemon answers `Reconciled.AppliedReconciliation`,
-`AppliedReconciliation.{ DeploymentRecord Generation NodeObservation
-Vector<GenerationIdentifier> DatabaseMarker }` with the deployment record, the
-generation recorded for the live closure, what was observed on the node and the
-generation identifiers demoted by it, or `ReconcileRejected.RejectedReconciliation`,
-`RejectedReconciliation.{ ReconcileRejectionReason Option<NodeObservation>
-DatabaseMarker }`, the reason one of `NodeUnknown`, `DeploymentUnknown`,
-`NodeMismatch`, `NotFailedLiveActivation`, `GenerationRecorded`,
-`DeploymentInFlight`, `ObservationSourceInvalid`, `NodeUnreadable`,
-`ClosureNotLive` and `InternalError`; the observation is `Some` whenever
-the node was read before the refusal, as it always is for `NodeUnreadable`
-and `ClosureNotLive`, and `None` otherwise.
-`NodeObservation.{ RunningSystem SystemProfile BootSelection
-Vector<HomeObservation> }` holds `LinkReading.[ Closure Other.ObservedPath
-Unreadable.ObservationFailure ]` at the running system, the system profile and
-the boot selection, and `HomeObservation.{ UserName HomeReading }` with
-`HomeReading.[ Embedded.ObservedPath NotEmbedded.ObservedPath
-Unreadable.ObservationFailure ]` per user. The Horizon and ordinary Signal pins
-are unchanged. Move the daemon and both clients together before sending
-`Reconcile`. This is not a Lojix store migration.
+When the store cannot read the current commit sequence, the reply names no
+marker. Each of `RejectedPin`, `RejectedUnpin`, `RejectedRetire`, `RejectedTest`
+and `RefusedDeploy` is now either `Marked` with its old reason and real marker,
+or `CommitSequenceUnreadable` with no payload. No marker is invented. The
+ordinary Signal dependency moves to its matching marker-refusal release
+(`f61fdace`).
+This changes the wire; all peers move together. No stored record holds one of
+these refusals.
 
-# 0.14.6 to 0.14.7
+# 0.15.0 to 0.15.1
 
-The owner contract gains one request and two replies, each appended last so
-every existing discriminant stays. `Archive.ArchiveRequest` (also in
-`ClientQuery`) carries `ArchiveRequest.{ ClusterName NodeName
-DeploymentIdentifier }`: `lojix-meta 'Archive.{ goldragon ouranos 779 }'`.
-The daemon answers `Archived.AppliedArchive`, `AppliedArchive.{
-DeploymentRecord DatabaseMarker }` with the record as archived, its terminal
-included, or `ArchiveRejected.RejectedArchive`, `RejectedArchive.{
-ArchiveRejectionReason DatabaseMarker }`, the reason one of `NodeUnknown`,
-`DeploymentUnknown`, `NodeMismatch`, `AlreadyTerminal`, `NoDurableJob`,
-`NotSameHostActivation`, `ActivationUnitHeld`, `ActivationUnitUnreadable`,
-`InternalError` and, appended last, `DeploymentPipelineRunning` (a pipeline
-of the daemon's own process is still running that deployment). The Horizon and ordinary Signal pins are unchanged.
-Move the daemon and both clients together before sending `Archive`. This is
-not a Lojix store migration.
+Owner contract integrates the canonical paired output protocol and adds the configured target-tool operations (`SetTargetTool`/`ReadTargetTools`) with `TargetTools` and `TargetToolsRejected` outputs. Inputs and outputs are generated with the rooted Horizon/signal-lojix imports and vector heads; the paired output order is preserved. The contract remains on Horizon 0.24.0 and the pinned train dependencies. Ordinary 0.14.1 is pinned at `f9d38ea9`. The response discriminants changed; upgrade the owner client and daemon together. An old reader can decode a different variant, not just refuse it.
 
-# 0.14.6 — Horizon 0.23.3 on the 0.14.2 contract
+# 0.14.2 to 0.15.0
 
-The owner operations are unchanged. The Horizon type and ordinary
-contract pins agree with the Lojix daemon and clients.
+Onto Ethos Zero 36.0.0, Datom Codec 0.40.0, Protos 0.37.0, Signal 13.0.0,
+Horizon 0.24.0 and signal-lojix 0.14.0. The build pins ethos-zero
+`e6081fccf52a60b8facd8f66b79f733f5e093689`, datom-codec
+`740e59ca7f30ab6faa675537d896fb9a38f46d1c`, protos
+`e1d7e966f5c2fbaa62c6fa543f1717f461eaa2a3`, signal
+`5864ab82392be20e01708a01c92c2e3638c49461`, horizon-lib
+`df4e4f5dec492496e901cd2c802f21878807a553` and signal-lojix
+`6b26dc5e6b7aa728bcf635a2ba6ce7c39c8502c4` (branch `ethos-move-0.14.0`), one of
+each in `Cargo.lock`, and build-base `a019d3d7daedec5f799fbd11ec85b432a36eb15a`.
+`ethos/signal.ethos` writes `:horizon_lib:` and `:signal_lojix:` for its imports
+and `⟦T⟧` for each vector; `src/generated/signal.rs` is regenerated from it by
+the 36.0.0 CLI.
+
+Breaking on the wire, in text and in the Rust API (Code Lojix's 8nff, option B):
+
+- **The outputs are reordered** so that the n-th output answers the n-th input:
+  `Configured ConfigurationReversed Retired Pinned DeployAccepted Tested
+  Unpinned`, then the refusals and the reaction in their former relative order:
+  `ConfigurationRejected PinRejected DeployRejected DeployRefused TestRejected
+  UnpinRejected DeployTerminal RetireRejected`. Every output keeps its head,
+  but the `Output` discriminants of the archived bytes change, so the daemon
+  and every meta client must be this version together. Observed: an
+  `UnpinRejected` of reason `GenerationNotPinned` and marker `{ 3 5 }` written
+  by 0.14.2 restores on 0.15.0, with no error, as a `DeployRefused` of reason
+  `ContinuationBudgetExhausted` and the same marker; the same value's datom
+  text, read by its head, restores as the `UnpinRejected` it was. Ethos Zero 36 generates
+  `Answering` and `impl Answerable for Input` from the order, and each input now
+  pairs with its own success output. Lojix takes this in the Lojix version after
+  h19y, with the Horizon change below.
+- The roots are `Input` and `Output`, where 0.14.2 generated `Query` and
+  `Response`; the variants keep their names. `ClientQuery` keeps its name.
+- Every scalar head signal-lojix writes is a tuple newtype
+  (`signal_lojix::NodeName("zeus".into())`, `.0` to read it), and so is every
+  one Horizon 0.24.0 writes. A newtype prints as what it holds.
+- The printer is Ethos Zero 36's: a headed structure with a next layer prints
+  its elements beneath, two spaces in. Both releases read both spellings.
+- The authored Ethos changed, so a digest computed from `ETHOS` changes.
+
+Every type that embeds Horizon's `HorizonDefinition` changes its archived
+layout with Horizon 0.24.0 (`MotherBoard` and the `Hardware` position that held
+it are gone; `DomainProvider`, `SiteRenderer` and `PersonaCapability` are open
+enums with an `Added` arm). Here that is `ActualizedDeploySubmission`, hence
+`Input::Deploy`, and through signal-lojix's `LojixNexusConfiguration` and
+`ConfigurationReceipt`, `Input::Configure`, `ClientQuery::Configure`,
+`Output::Configured` and `Output::ConfigurationReversed`. That is the Lojix Matrix format change, taken
+in its own Lojix version after h19y with a frozen writer for the 0.23.2 layout
+(`writer_021`) and an upgrade; do not read a deployment or a configuration
+archived by 0.14.2 with this layout, and move every peer together. Every
+payload that holds no Horizon keeps its layout; the `Output` frames that carry
+them still change by their discriminant, as above.
+
+To deploy: pin meta-signal-lojix 0.15.0 with the pins above, write `Input` and
+`Output` for `Query` and `Response`, construct each head with its newtype, match
+the `Added` arm of the three Horizon open enums wherever they are named, and
+move the daemon and both clients together. A Nix check that runs the ethos-zero
+CLI writes its budget file first (`{ 4096 4096 4096 }` at
+`$XDG_CONFIG_HOME/nexus/ethos-zero.datom`); this crate's checks run only the
+library, which reads none.
 
 # 0.14.1 to 0.14.2
 

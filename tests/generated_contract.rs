@@ -228,6 +228,9 @@ fn target_tool_operations_preserve_unusual_paths_and_absent_tools() {
             "/opt/custom/systemd-run".into(),
         )),
         bash_path_option: None,
+        systemctl_path_option: None,
+        runuser_path_option: None,
+        nix_env_path_option: None,
     });
     let bytes = output.signalize().expect("signalize target-tool output");
     assert_eq!(
@@ -702,6 +705,7 @@ fn generation() -> signal_lojix::Generation {
         deployment_identifier: signal_lojix::DeploymentIdentifier(311),
         cluster_name: signal_lojix::ClusterName("production.eu".into()),
         node_name: signal_lojix::NodeName("node-a".into()),
+        deployment_environment: signal_lojix::DeploymentEnvironment::HostEnvironment,
         generation_artifact: signal_lojix::GenerationArtifact::CompleteHost,
         activation_effect: signal_lojix::ActivationEffect::LiveActivation,
         generation_slot: signal_lojix::GenerationSlot::Current,
@@ -779,6 +783,9 @@ fn every_output() -> Vec<(&'static str, Output)> {
             Output::TargetToolSet(TargetTools {
                 systemd_run_path_option: None,
                 bash_path_option: None,
+                systemctl_path_option: None,
+                runuser_path_option: None,
+                nix_env_path_option: None,
             }),
         ),
         (
@@ -786,10 +793,18 @@ fn every_output() -> Vec<(&'static str, Output)> {
             Output::TargetToolsRead(TargetTools {
                 systemd_run_path_option: None,
                 bash_path_option: None,
+                systemctl_path_option: None,
+                runuser_path_option: None,
+                nix_env_path_option: None,
             }),
         ),
         ("Archived", Output::Archived(applied_archive())),
         ("Reconciled", Output::Reconciled(applied_reconciliation())),
+        ("TargetLayoutSet", Output::TargetLayoutSet(target_layout())),
+        (
+            "TargetLayoutRead",
+            Output::TargetLayoutRead(target_layout()),
+        ),
         (
             "ConfigurationRejected",
             Output::ConfigurationRejected(signal_lojix::ConfigurationRejection {
@@ -864,6 +879,12 @@ fn every_output() -> Vec<(&'static str, Output)> {
                     database_marker: marker(),
                 },
             )),
+        ),
+        (
+            "TargetLayoutRejected",
+            Output::TargetLayoutRejected(
+                meta_signal_lojix::TargetLayoutRejectionReason::StoreUnreadable,
+            ),
         ),
     ]
 }
@@ -965,6 +986,9 @@ impl meta_signal_lojix::Answering for AcceptingNexus {
         Ok(meta_signal_lojix::TargetTools {
             systemd_run_path_option: None,
             bash_path_option: None,
+            systemctl_path_option: None,
+            runuser_path_option: None,
+            nix_env_path_option: None,
         })
     }
 
@@ -972,6 +996,9 @@ impl meta_signal_lojix::Answering for AcceptingNexus {
         Ok(meta_signal_lojix::TargetTools {
             systemd_run_path_option: None,
             bash_path_option: None,
+            systemctl_path_option: None,
+            runuser_path_option: None,
+            nix_env_path_option: None,
         })
     }
 
@@ -987,6 +1014,17 @@ impl meta_signal_lojix::Answering for AcceptingNexus {
         _reconcile_request: &meta_signal_lojix::ReconcileRequest,
     ) -> Result<meta_signal_lojix::AppliedReconciliation, Output> {
         Ok(applied_reconciliation())
+    }
+
+    fn set_target_layout(
+        &self,
+        layout: &meta_signal_lojix::TargetLayout,
+    ) -> Result<meta_signal_lojix::TargetLayout, Output> {
+        Ok(layout.clone())
+    }
+
+    fn read_target_layout(&self) -> Result<meta_signal_lojix::TargetLayout, Output> {
+        Ok(target_layout())
     }
 }
 
@@ -1048,6 +1086,8 @@ fn the_nth_output_answers_the_nth_input() {
                 home_link_vector: vec![],
             },
         }),
+        Input::SetTargetLayout(target_layout()),
+        Input::ReadTargetLayout,
     ];
     let answers: Vec<Output> = every_output()
         .into_iter()
@@ -1133,5 +1173,55 @@ fn each_refusal_without_a_readable_commit_sequence_carries_no_marker_in_datom() 
             })
             .expect("restore unreadable commit sequence");
         assert_eq!(restored, output);
+    }
+}
+
+fn target_layout() -> meta_signal_lojix::TargetLayout {
+    meta_signal_lojix::TargetLayout {
+        home_activations_path_option: Some(meta_signal_lojix::HomeActivationsPath(
+            "etc/embedded/home-activations.datom".into(),
+        )),
+    }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn the_owner_client_reads_target_layout_and_the_three_home_tools() {
+    use datom_codec::{Actualizing, Budget, Potential};
+    use meta_signal_lojix::{
+        ClientQuery, NixEnvPath, RunuserPath, SystemctlPath, TargetToolSetting,
+    };
+    use protos::ReaderBudget;
+
+    let read = |text: &str| {
+        Potential::<ClientQuery>::from(text.to_owned())
+            .actualize(&mut Budget {
+                remaining: 4_096,
+                reader: ReaderBudget::try_from(4_096).unwrap(),
+                depth: 0,
+                maximum_depth: 256,
+            })
+            .unwrap()
+    };
+    assert_eq!(
+        read("SetTargetLayout.{ Some.etc/embedded/home-activations.datom }"),
+        ClientQuery::SetTargetLayout(target_layout())
+    );
+    assert_eq!(read("ReadTargetLayout"), ClientQuery::ReadTargetLayout);
+    for (text, setting) in [
+        (
+            "SetTargetTool.Systemctl./owner/bin/systemctl",
+            TargetToolSetting::Systemctl(SystemctlPath("/owner/bin/systemctl".into())),
+        ),
+        (
+            "SetTargetTool.Runuser./owner/bin/runuser",
+            TargetToolSetting::Runuser(RunuserPath("/owner/bin/runuser".into())),
+        ),
+        (
+            "SetTargetTool.NixEnv./owner/bin/nix-env",
+            TargetToolSetting::NixEnv(NixEnvPath("/owner/bin/nix-env".into())),
+        ),
+    ] {
+        assert_eq!(read(text), ClientQuery::SetTargetTool(setting));
     }
 }

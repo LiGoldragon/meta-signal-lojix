@@ -13,7 +13,9 @@ Signal
   SetTargetTool.TargetToolSetting
   ReadTargetTools
   Archive.ArchiveRequest
-  Reconcile.ReconcileRequest ]
+  Reconcile.ReconcileRequest
+  SetTargetLayout.TargetLayout
+  ReadTargetLayout ]
 
 [ Configured.ConfigurationReceipt
   ConfigurationReversed.ConfigurationReceipt
@@ -26,6 +28,8 @@ Signal
   TargetToolsRead.TargetTools
   Archived.AppliedArchive
   Reconciled.AppliedReconciliation
+  TargetLayoutSet.TargetLayout
+  TargetLayoutRead.TargetLayout
   ConfigurationRejected.ConfigurationRejection
   PinRejected.RejectedPin
   DeployRejected.RejectedDeploy
@@ -36,11 +40,12 @@ Signal
   RetireRejected.RejectedRetire
   TargetToolsRejected.TargetToolsRejectionReason
   ArchiveRejected.RejectedArchive
-  ReconcileRejected.RejectedReconciliation ]
+  ReconcileRejected.RejectedReconciliation
+  TargetLayoutRejected.TargetLayoutRejectionReason ]
 
 [ HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
   ActualizedDeployment.{ HostDeployment Option<HorizonDefinition> }
-  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.HostDeployment Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools Archive.ArchiveRequest Reconcile.ReconcileRequest ]
+  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.HostDeployment Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools Archive.ArchiveRequest Reconcile.ReconcileRequest SetTargetLayout.TargetLayout ReadTargetLayout ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
   NodeSelection.[ All Nodes.⟦NodeName⟧ ]
@@ -74,9 +79,15 @@ Signal
   TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile }
   SystemdRunPath.String
   BashPath.String
-  TargetToolSetting.[ SystemdRun.SystemdRunPath Bash.BashPath ]
-  TargetTools.{ Option<SystemdRunPath> Option<BashPath> }
+  SystemctlPath.String
+  RunuserPath.String
+  NixEnvPath.String
+  TargetToolSetting.[ SystemdRun.SystemdRunPath Bash.BashPath Systemctl.SystemctlPath Runuser.RunuserPath NixEnv.NixEnvPath ]
+  TargetTools.{ Option<SystemdRunPath> Option<BashPath> Option<SystemctlPath> Option<RunuserPath> Option<NixEnvPath> }
   TargetToolsRejectionReason.[ StoreUnwritable StoreUnreadable ]
+  HomeActivationsPath.String
+  TargetLayout.{ Option<HomeActivationsPath> }
+  TargetLayoutRejectionReason.[ StoreUnwritable StoreUnreadable ]
   ArchiveRequest.{ ClusterName NodeName DeploymentIdentifier }
   AppliedArchive.{ DeploymentRecord DatabaseMarker }
   RejectedArchive.[ Marked.MarkedArchiveRejection CommitSequenceUnreadable ]

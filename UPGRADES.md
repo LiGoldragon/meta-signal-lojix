@@ -1,3 +1,12 @@
+# 0.15.8 — Declare target tools and Home roster layout
+
+The owner selects the target paths for systemctl, runuser and nix-env
+through `SetTargetTool`. Its receipt and `ReadTargetTools` return those
+paths after systemd-run and bash. `SetTargetLayout` declares the optional
+relative path of the embedded Home roster; `ReadTargetLayout` returns it.
+`Deploy` remains host-only. This wire revision uses the ordinary Home
+report contract and moves with the corresponding daemon and clients.
+
 # 0.15.7 — Read Horizon UsageBeat
 
 Use Horizon 0.25.2 with ordinary contract 0.14.10. A typed host deployment

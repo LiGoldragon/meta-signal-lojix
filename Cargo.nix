@@ -540,7 +540,7 @@ rec {
       };
       "meta-signal-lojix" = rec {
         crateName = "meta-signal-lojix";
-        version = "0.15.7";
+        version = "0.15.8";
         edition = "2024";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./.; };
         libName = "meta_signal_lojix";
@@ -1141,13 +1141,13 @@ rec {
       };
       "signal-lojix" = rec {
         crateName = "signal-lojix";
-        version = "0.14.10";
+        version = "0.14.11";
         edition = "2024";
         workspace_member = null;
         src = pkgs.fetchgit {
           url = "https://github.com/LiGoldragon/signal-lojix";
-          rev = "216c90f1bb5763d4809cecf9e5f62bd08c5989f3";
-          sha256 = "0rh0b9pqnw1p6ciqaw8vbdcl4bxsx7ylfmmk4sr14r6z251f82v8";
+          rev = "a2d066559d59a8fb5a606b5a513a2149fc5560f2";
+          sha256 = "0h4fmffd2kwdci9i9rfvqnqb24mjl3swaddfa0fmv81z6maagyrd";
         };
         libName = "signal_lojix";
         dependencies = [

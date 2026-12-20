@@ -56,6 +56,8 @@ pub enum ClientQuery {
     ReadTargetTools,
     Archive(ArchiveRequest),
     Reconcile(ReconcileRequest),
+    SetTargetLayout(TargetLayout),
+    ReadTargetLayout,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -412,6 +414,27 @@ pub struct SystemdRunPath(pub alloc::string::String);
 )]
 pub struct BashPath(pub alloc::string::String);
 #[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct SystemctlPath(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct RunuserPath(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct NixEnvPath(pub alloc::string::String);
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(
     feature = "datom",
@@ -420,6 +443,9 @@ pub struct BashPath(pub alloc::string::String);
 pub enum TargetToolSetting {
     SystemdRun(SystemdRunPath),
     Bash(BashPath),
+    Systemctl(SystemctlPath),
+    Runuser(RunuserPath),
+    NixEnv(NixEnvPath),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -430,6 +456,9 @@ pub enum TargetToolSetting {
 pub struct TargetTools {
     pub systemd_run_path_option: core::option::Option<SystemdRunPath>,
     pub bash_path_option: core::option::Option<BashPath>,
+    pub systemctl_path_option: core::option::Option<SystemctlPath>,
+    pub runuser_path_option: core::option::Option<RunuserPath>,
+    pub nix_env_path_option: core::option::Option<NixEnvPath>,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -438,6 +467,32 @@ pub struct TargetTools {
     derive(datom_codec::Datomizable, datom_codec::Compositional)
 )]
 pub enum TargetToolsRejectionReason {
+    StoreUnwritable,
+    StoreUnreadable,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct HomeActivationsPath(pub alloc::string::String);
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub struct TargetLayout {
+    pub home_activations_path_option: core::option::Option<HomeActivationsPath>,
+}
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "datom",
+    derive(datom_codec::Datomizable, datom_codec::Compositional)
+)]
+pub enum TargetLayoutRejectionReason {
     StoreUnwritable,
     StoreUnreadable,
 }
@@ -764,6 +819,8 @@ pub enum Input {
     ReadTargetTools,
     Archive(ArchiveRequest),
     Reconcile(ReconcileRequest),
+    SetTargetLayout(TargetLayout),
+    ReadTargetLayout,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -783,6 +840,8 @@ pub enum Output {
     TargetToolsRead(TargetTools),
     Archived(AppliedArchive),
     Reconciled(AppliedReconciliation),
+    TargetLayoutSet(TargetLayout),
+    TargetLayoutRead(TargetLayout),
     ConfigurationRejected(signal_lojix::ConfigurationRejection),
     PinRejected(RejectedPin),
     DeployRejected(RejectedDeploy),
@@ -794,6 +853,7 @@ pub enum Output {
     TargetToolsRejected(TargetToolsRejectionReason),
     ArchiveRejected(RejectedArchive),
     ReconcileRejected(RejectedReconciliation),
+    TargetLayoutRejected(TargetLayoutRejectionReason),
 }
 #[rustfmt::skip]
 #[allow(clippy::result_large_err, clippy::ptr_arg, clippy::borrowed_box)]
@@ -835,6 +895,11 @@ pub trait Answering {
         &self,
         reconcile_request: &ReconcileRequest,
     ) -> core::result::Result<AppliedReconciliation, Output>;
+    fn set_target_layout(
+        &self,
+        target_layout: &TargetLayout,
+    ) -> core::result::Result<TargetLayout, Output>;
+    fn read_target_layout(&self) -> core::result::Result<TargetLayout, Output>;
 }
 #[rustfmt::skip]
 pub trait Answerable {
@@ -890,6 +955,16 @@ impl Answerable for Input {
                 nexus
                     .reconcile(carried)
                     .map_or_else(|refusal| refusal, Output::Reconciled)
+            }
+            Input::SetTargetLayout(carried) => {
+                nexus
+                    .set_target_layout(carried)
+                    .map_or_else(|refusal| refusal, Output::TargetLayoutSet)
+            }
+            Input::ReadTargetLayout => {
+                nexus
+                    .read_target_layout()
+                    .map_or_else(|refusal| refusal, Output::TargetLayoutRead)
             }
         }
     }

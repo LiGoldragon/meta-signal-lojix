@@ -1,3 +1,9 @@
+# 0.15.6 — The privileged query bears its greeting
+
+The generated `Input` identifies this contract from its existing authored
+Ethos. The matched ordinary contract is 0.14.8. Neither archive shape
+changes. Use this with the greeting-aware daemon and clients.
+
 # 0.15.5 — Host deployment and typed Reconcile evidence
 
 The deployment request is now `Deploy.{ host fields }`, not

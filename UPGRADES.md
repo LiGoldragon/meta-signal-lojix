@@ -1,3 +1,9 @@
+# 0.15.7 — Read Horizon UsageBeat
+
+Use Horizon 0.25.2 with ordinary contract 0.14.10. A typed host deployment
+carries UsageBeat through Datom and the privileged Signal archive. No
+authored owner positions change. Move the daemon and both clients together.
+
 # 0.15.6 — The privileged query bears its greeting
 
 The generated `Input` identifies this contract from its existing authored

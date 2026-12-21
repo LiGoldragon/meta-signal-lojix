@@ -26,6 +26,15 @@ pub struct ActualizedDeploySubmission {
     pub horizon_definition_option: std::option::Option<horizon_lib::HorizonDefinition>,
 }
 #[rustfmt::skip]
+pub type HorizonProposalText = String;
+#[rustfmt::skip]
+#[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
+pub struct HorizonDeploySubmission {
+    pub deploy_submission: DeploySubmission,
+    pub horizon_proposal_text: HorizonProposalText,
+}
+#[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "datom", derive(datom_codec::Datomizable, datom_codec::Composing))]
 pub enum ClientQuery {
@@ -106,6 +115,7 @@ pub enum DeployRefusalReason {
     NoCorrelatedDeployment,
     DurableWriteFailed,
     UnsupportedDeployAction,
+    InvalidHorizonProposal,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
@@ -436,6 +446,7 @@ pub enum Query {
     Unpin(UnpinRequest),
     Archive(ArchiveRequest),
     Reconcile(ReconcileRequest),
+    DeployProposal(HorizonDeploySubmission),
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]

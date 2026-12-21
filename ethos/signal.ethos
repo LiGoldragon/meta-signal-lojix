@@ -11,7 +11,8 @@ Signal
   Test.TestRequest
   Unpin.UnpinRequest
   Archive.ArchiveRequest
-  Reconcile.ReconcileRequest ]
+  Reconcile.ReconcileRequest
+  DeployProposal.HorizonDeploySubmission ]
 
 [ Configured.ConfigurationReceipt
   ConfigurationRejected.ConfigurationRejection
@@ -35,6 +36,8 @@ Signal
 
 [ HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector ActivationBackend HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> Vector<ExtraSubstituter> }
   ActualizedDeploySubmission.{ DeploySubmission Option<HorizonDefinition> }
+  HorizonProposalText.String
+  HorizonDeploySubmission.{ DeploySubmission HorizonProposalText }
   ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.DeploySubmission Test.TestRequest Unpin.UnpinRequest Archive.ArchiveRequest Reconcile.ReconcileRequest ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
@@ -43,7 +46,7 @@ Signal
   RejectedTest.{ TestRejectionReason DatabaseMarker }
   RejectedDeploy.{ DeploymentRecord }
   RefusedDeploy.{ DeployRefusalReason DatabaseMarker }
-  DeployRefusalReason.[ ContinuationBudgetExhausted NoCorrelatedDeployment DurableWriteFailed UnsupportedDeployAction ]
+  DeployRefusalReason.[ ContinuationBudgetExhausted NoCorrelatedDeployment DurableWriteFailed UnsupportedDeployAction InvalidHorizonProposal ]
   UnpinRejectionReason.[ GenerationNotPinned PinLabelUnknown InternalError NodeUnknown EnvironmentRetirementInFlight ]
   PinRequest.{ ClusterName NodeName GenerationIdentifier PinLabel }
   RejectedUnpin.{ UnpinRejectionReason DatabaseMarker }

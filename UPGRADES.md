@@ -1,3 +1,10 @@
+# 0.14.11 — Horizon proposal text
+
+`DeployProposal` carries the host deployment and the exact Horizon Datom
+document for the owner to validate and retain. Its variant follows the
+existing queries. The previous `Deploy` archive layout and the authored
+client-side deploy request are unchanged.
+
 # 0.14.9 to 0.14.10
 
 `Deploy.UserEnvironment` is removed. Its archive tag and payload width

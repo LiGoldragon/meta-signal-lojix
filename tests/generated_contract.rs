@@ -1001,3 +1001,21 @@ fn reconcile_is_appended_after_every_existing_request_and_reply() {
         11
     );
 }
+
+#[test]
+fn archived_proposal_query_carries_the_exact_authored_document() {
+    let Query::Deploy(previous) = deployment_with_secret_reference() else {
+        unreachable!()
+    };
+    let request = Query::DeployProposal(meta_signal_lojix::HorizonDeploySubmission {
+        deploy_submission: previous.deploy_submission,
+        horizon_proposal_text:
+            "{ { [] { internal.invalid [] } } { fixture [] [] [] [] { Max [] [] [] } } }\n".into(),
+    });
+    let sent = request.signalize().expect("archive deploy proposal");
+    let received = Signal::<Query>::from(sent.bytes().to_vec());
+    assert_eq!(
+        received.restore().expect("restore deploy proposal"),
+        request
+    );
+}

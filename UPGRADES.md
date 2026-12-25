@@ -1,3 +1,10 @@
+# 0.16.0 — the new Ethos on the pti2 train
+
+Use typed owner request and refusal heads with the matched ordinary
+contract 0.15.0 and Horizon 0.26.0. Examples: `Retire.GenerationRetirement`,
+`Retire.UserEnvironmentRetirement`, `Test.TestRun`, `Test.QuickCheck`
+and `SetTargetTool.BashPath`. The owner client and daemon move together.
+
 # 0.15.8 — Declare target tools and Home roster layout
 
 The owner selects the target paths for systemctl, runuser and nix-env

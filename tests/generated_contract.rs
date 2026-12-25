@@ -27,17 +27,19 @@ fn pin_query() -> Input {
 }
 
 fn user_environment_retirement_query() -> Input {
-    Input::Retire(meta_signal_lojix::RetirementRequest::UserEnvironment(
-        meta_signal_lojix::UserEnvironmentRetirement {
-            cluster_name: signal_lojix::ClusterName("fixture-cluster".into()),
-            node_name: signal_lojix::NodeName("fixture-node".into()),
-            user_name: signal_lojix::UserName("ada".into()),
-            deployment_transport: signal_lojix::DeploymentTransport {
-                nix_store_uri: signal_lojix::NixStoreUri("ssh-ng://copy.invalid".into()),
-                ssh_destination: signal_lojix::SshDestination("root@target.invalid".into()),
+    Input::Retire(
+        meta_signal_lojix::RetirementRequest::UserEnvironmentRetirement(
+            meta_signal_lojix::UserEnvironmentRetirement {
+                cluster_name: signal_lojix::ClusterName("fixture-cluster".into()),
+                node_name: signal_lojix::NodeName("fixture-node".into()),
+                user_name: signal_lojix::UserName("ada".into()),
+                deployment_transport: signal_lojix::DeploymentTransport {
+                    nix_store_uri: signal_lojix::NixStoreUri("ssh-ng://copy.invalid".into()),
+                    ssh_destination: signal_lojix::SshDestination("root@target.invalid".into()),
+                },
             },
-        },
-    ))
+        ),
+    )
 }
 
 fn deployment_with_secret_reference() -> Input {
@@ -75,7 +77,7 @@ fn minimal_horizon_definition() -> horizon_lib::HorizonDefinition {
         horizon_configuration: horizon_lib::HorizonConfiguration {
             generic_nodes: horizon_lib::GenericNodes(vec![horizon_lib::NodeDefinition {
                 node_name: horizon_lib::NodeName("opencode-test".into()),
-                node_variant: horizon_lib::NodeVariant::Live(horizon_lib::LiveDefinition {}),
+                node_variant: horizon_lib::NodeVariant::Live(horizon_lib::Live {}),
                 first_magnitude: horizon_lib::Magnitude::Min,
                 second_magnitude: horizon_lib::Magnitude::Min,
                 machine_definition: horizon_lib::MachineDefinition::Metal(
@@ -198,7 +200,7 @@ fn peer_bytes_restore_typed_query_and_response() {
     let received = Signal::<Input>::from(sent.bytes().to_vec());
     assert_eq!(received.restore().expect("restore query"), query);
 
-    let response = Output::PinRejected(RejectedPin::Marked(MarkedPinRejection {
+    let response = Output::PinRejected(RejectedPin::MarkedPinRejection(MarkedPinRejection {
         pin_rejection_reason: PinRejectionReason::PinLabelInUse,
         database_marker: DatabaseMarker {
             commit_sequence: signal_lojix::CommitSequence(7),
@@ -212,7 +214,7 @@ fn peer_bytes_restore_typed_query_and_response() {
 
 #[test]
 fn target_tool_operations_preserve_unusual_paths_and_absent_tools() {
-    let input = Input::SetTargetTool(meta_signal_lojix::TargetToolSetting::Bash(
+    let input = Input::SetTargetTool(meta_signal_lojix::TargetToolSetting::BashPath(
         meta_signal_lojix::BashPath("/srv/lojix tools/bash\n--fixture".into()),
     ));
     let bytes = input.signalize().expect("signalize target-tool input");
@@ -511,13 +513,14 @@ fn a_deploy_refusal_that_names_no_deployment_crosses_peer_bytes() {
         DeployRefusalReason::NoCorrelatedDeployment,
         DeployRefusalReason::DurableWriteFailed,
     ] {
-        let response = Output::DeployRefused(RefusedDeploy::Marked(MarkedDeployRefusal {
-            deploy_refusal_reason,
-            database_marker: DatabaseMarker {
-                commit_sequence: signal_lojix::CommitSequence(7),
-                state_digest: signal_lojix::StateDigest(3),
-            },
-        }));
+        let response =
+            Output::DeployRefused(RefusedDeploy::MarkedDeployRefusal(MarkedDeployRefusal {
+                deploy_refusal_reason,
+                database_marker: DatabaseMarker {
+                    commit_sequence: signal_lojix::CommitSequence(7),
+                    state_digest: signal_lojix::StateDigest(3),
+                },
+            }));
         let sent = response.signalize().expect("signalize deploy refusal");
         let received = Signal::<Output>::from(sent.bytes().to_vec());
         assert_eq!(
@@ -534,7 +537,7 @@ fn a_deploy_refusal_renders_its_reason_in_datom() {
     use meta_signal_lojix::{DeployRefusalReason, RefusedDeploy};
     use protos::{Protosizable, ReaderBudget, Textualizable};
 
-    let response = Output::DeployRefused(RefusedDeploy::Marked(MarkedDeployRefusal {
+    let response = Output::DeployRefused(RefusedDeploy::MarkedDeployRefusal(MarkedDeployRefusal {
         deploy_refusal_reason: DeployRefusalReason::NoCorrelatedDeployment,
         database_marker: DatabaseMarker {
             commit_sequence: signal_lojix::CommitSequence(7),
@@ -814,7 +817,7 @@ fn every_output() -> Vec<(&'static str, Output)> {
         ),
         (
             "PinRejected",
-            Output::PinRejected(RejectedPin::Marked(MarkedPinRejection {
+            Output::PinRejected(RejectedPin::MarkedPinRejection(MarkedPinRejection {
                 pin_rejection_reason: PinRejectionReason::PinLabelInUse,
                 database_marker: marker(),
             })),
@@ -827,21 +830,21 @@ fn every_output() -> Vec<(&'static str, Output)> {
         ),
         (
             "DeployRefused",
-            Output::DeployRefused(RefusedDeploy::Marked(MarkedDeployRefusal {
+            Output::DeployRefused(RefusedDeploy::MarkedDeployRefusal(MarkedDeployRefusal {
                 deploy_refusal_reason: DeployRefusalReason::NoCorrelatedDeployment,
                 database_marker: marker(),
             })),
         ),
         (
             "TestRejected",
-            Output::TestRejected(RejectedTest::Marked(MarkedTestRejection {
+            Output::TestRejected(RejectedTest::MarkedTestRejection(MarkedTestRejection {
                 test_rejection_reason: TestRejectionReason::NodeUnknown,
                 database_marker: marker(),
             })),
         ),
         (
             "UnpinRejected",
-            Output::UnpinRejected(RejectedUnpin::Marked(MarkedUnpinRejection {
+            Output::UnpinRejected(RejectedUnpin::MarkedUnpinRejection(MarkedUnpinRejection {
                 unpin_rejection_reason: UnpinRejectionReason::PinLabelUnknown,
                 database_marker: marker(),
             })),
@@ -852,10 +855,12 @@ fn every_output() -> Vec<(&'static str, Output)> {
         ),
         (
             "RetireRejected",
-            Output::RetireRejected(RejectedRetire::Marked(MarkedRetireRejection {
-                retire_rejection_reason: RetireRejectionReason::GenerationUnknown,
-                database_marker: marker(),
-            })),
+            Output::RetireRejected(RejectedRetire::MarkedRetireRejection(
+                MarkedRetireRejection {
+                    retire_rejection_reason: RetireRejectionReason::GenerationUnknown,
+                    database_marker: marker(),
+                },
+            )),
         ),
         (
             "TargetToolsRejected",
@@ -865,14 +870,16 @@ fn every_output() -> Vec<(&'static str, Output)> {
         ),
         (
             "ArchiveRejected",
-            Output::ArchiveRejected(RejectedArchive::Marked(MarkedArchiveRejection {
-                archive_rejection_reason: ArchiveRejectionReason::NodeUnknown,
-                database_marker: marker(),
-            })),
+            Output::ArchiveRejected(RejectedArchive::MarkedArchiveRejection(
+                MarkedArchiveRejection {
+                    archive_rejection_reason: ArchiveRejectionReason::NodeUnknown,
+                    database_marker: marker(),
+                },
+            )),
         ),
         (
             "ReconcileRejected",
-            Output::ReconcileRejected(RejectedReconciliation::Marked(
+            Output::ReconcileRejected(RejectedReconciliation::MarkedReconciliationRejection(
                 MarkedReconciliationRejection {
                     reconcile_rejection_reason: ReconcileRejectionReason::NodeUnknown,
                     node_observation_option: Some(node_observation()),
@@ -1035,7 +1042,7 @@ fn the_nth_output_answers_the_nth_input() {
     let inputs = [
         Input::Configure(configuration()),
         Input::ReverseConfiguration,
-        Input::Retire(meta_signal_lojix::RetirementRequest::Generation(
+        Input::Retire(meta_signal_lojix::RetirementRequest::GenerationRetirement(
             meta_signal_lojix::GenerationRetirement {
                 cluster_name: signal_lojix::ClusterName("fixture-cluster".into()),
                 node_name: signal_lojix::NodeName("fixture-node".into()),
@@ -1044,7 +1051,7 @@ fn the_nth_output_answers_the_nth_input() {
         )),
         pin_query(),
         deployment_with_secret_reference(),
-        Input::Test(meta_signal_lojix::TestRequest::Check(
+        Input::Test(meta_signal_lojix::TestRequest::QuickCheck(
             meta_signal_lojix::QuickCheck(vec![signal_lojix::NodeName("fixture-node".into())]),
         )),
         Input::Unpin(meta_signal_lojix::UnpinRequest {
@@ -1052,7 +1059,7 @@ fn the_nth_output_answers_the_nth_input() {
             node_name: signal_lojix::NodeName("fixture-node".into()),
             pin_label: signal_lojix::PinLabel("release.candidate".into()),
         }),
-        Input::SetTargetTool(meta_signal_lojix::TargetToolSetting::SystemdRun(
+        Input::SetTargetTool(meta_signal_lojix::TargetToolSetting::SystemdRunPath(
             meta_signal_lojix::SystemdRunPath("/bin/systemd-run".into()),
         )),
         Input::ReadTargetTools,
@@ -1210,16 +1217,16 @@ fn the_owner_client_reads_target_layout_and_the_three_home_tools() {
     assert_eq!(read("ReadTargetLayout"), ClientQuery::ReadTargetLayout);
     for (text, setting) in [
         (
-            "SetTargetTool.Systemctl./owner/bin/systemctl",
-            TargetToolSetting::Systemctl(SystemctlPath("/owner/bin/systemctl".into())),
+            "SetTargetTool.SystemctlPath./owner/bin/systemctl",
+            TargetToolSetting::SystemctlPath(SystemctlPath("/owner/bin/systemctl".into())),
         ),
         (
-            "SetTargetTool.Runuser./owner/bin/runuser",
-            TargetToolSetting::Runuser(RunuserPath("/owner/bin/runuser".into())),
+            "SetTargetTool.RunuserPath./owner/bin/runuser",
+            TargetToolSetting::RunuserPath(RunuserPath("/owner/bin/runuser".into())),
         ),
         (
-            "SetTargetTool.NixEnv./owner/bin/nix-env",
-            TargetToolSetting::NixEnv(NixEnvPath("/owner/bin/nix-env".into())),
+            "SetTargetTool.NixEnvPath./owner/bin/nix-env",
+            TargetToolSetting::NixEnvPath(NixEnvPath("/owner/bin/nix-env".into())),
         ),
     ] {
         assert_eq!(read(text), ClientQuery::SetTargetTool(setting));

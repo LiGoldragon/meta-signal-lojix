@@ -50,30 +50,30 @@ Signal
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
   NodeSelection.[ All Nodes.⟦NodeName⟧ ]
   RetireRejectionReason.[ NodeUnknown GenerationUnknown GenerationPinned InternalError GenerationActive EnvironmentRetirementInFlight ]
-  RejectedTest.[ Marked.MarkedTestRejection CommitSequenceUnreadable ]
+  RejectedTest.[ MarkedTestRejection CommitSequenceUnreadable ]
   MarkedTestRejection.{ TestRejectionReason DatabaseMarker }
   RejectedDeploy.{ DeploymentRecord }
-  RefusedDeploy.[ Marked.MarkedDeployRefusal CommitSequenceUnreadable ]
+  RefusedDeploy.[ MarkedDeployRefusal CommitSequenceUnreadable ]
   MarkedDeployRefusal.{ DeployRefusalReason DatabaseMarker }
   DeployRefusalReason.[ ContinuationBudgetExhausted NoCorrelatedDeployment DurableWriteFailed UnsupportedDeployAction ]
   UnpinRejectionReason.[ GenerationNotPinned PinLabelUnknown InternalError NodeUnknown EnvironmentRetirementInFlight ]
   PinRequest.{ ClusterName NodeName GenerationIdentifier PinLabel }
-  RejectedUnpin.[ Marked.MarkedUnpinRejection CommitSequenceUnreadable ]
+  RejectedUnpin.[ MarkedUnpinRejection CommitSequenceUnreadable ]
   MarkedUnpinRejection.{ UnpinRejectionReason DatabaseMarker }
-  TestRequest.[ Run.TestRun Check.QuickCheck ]
-  RejectedPin.[ Marked.MarkedPinRejection CommitSequenceUnreadable ]
+  TestRequest.[ TestRun QuickCheck ]
+  RejectedPin.[ MarkedPinRejection CommitSequenceUnreadable ]
   MarkedPinRejection.{ PinRejectionReason DatabaseMarker }
   UnpinRequest.{ ClusterName NodeName PinLabel }
   ExtraSubstituter.{ String String }
   DeployHandle.{ DeploymentIdentifier DatabaseMarker }
-  RetirementRequest.[ Generation.GenerationRetirement UserEnvironment.UserEnvironmentRetirement ]
+  RetirementRequest.[ GenerationRetirement UserEnvironmentRetirement ]
   GenerationRetirement.{ ClusterName NodeName GenerationIdentifier }
   UserEnvironmentRetirement.{ ClusterName NodeName UserName DeploymentTransport }
   QuickCheck.⟦NodeName⟧
   AcceptedTest.{ TestRunIdentifier DatabaseMarker }
   AppliedUnpin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   TestRejectionReason.[ SubstrateUnavailable NoTestDefaults ClusterUnknown HostDeclaresNoVmHost LiveNotYetEnabled NodeUnknown VmHostNotDeclaredForNode InternalError ]
-  RejectedRetire.[ Marked.MarkedRetireRejection CommitSequenceUnreadable ]
+  RejectedRetire.[ MarkedRetireRejection CommitSequenceUnreadable ]
   MarkedRetireRejection.{ RetireRejectionReason DatabaseMarker }
   AppliedRetire.{ GenerationIdentifier GenerationSlot DatabaseMarker }
   TestRun.{ ClusterName NodeSelection HostSelection TestExecutionProfile }
@@ -82,7 +82,7 @@ Signal
   SystemctlPath.String
   RunuserPath.String
   NixEnvPath.String
-  TargetToolSetting.[ SystemdRun.SystemdRunPath Bash.BashPath Systemctl.SystemctlPath Runuser.RunuserPath NixEnv.NixEnvPath ]
+  TargetToolSetting.[ SystemdRunPath BashPath SystemctlPath RunuserPath NixEnvPath ]
   TargetTools.{ Option<SystemdRunPath> Option<BashPath> Option<SystemctlPath> Option<RunuserPath> Option<NixEnvPath> }
   TargetToolsRejectionReason.[ StoreUnwritable StoreUnreadable ]
   HomeActivationsPath.String
@@ -90,7 +90,7 @@ Signal
   TargetLayoutRejectionReason.[ StoreUnwritable StoreUnreadable ]
   ArchiveRequest.{ ClusterName NodeName DeploymentIdentifier }
   AppliedArchive.{ DeploymentRecord DatabaseMarker }
-  RejectedArchive.[ Marked.MarkedArchiveRejection CommitSequenceUnreadable ]
+  RejectedArchive.[ MarkedArchiveRejection CommitSequenceUnreadable ]
   MarkedArchiveRejection.{ ArchiveRejectionReason DatabaseMarker }
   ArchiveRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch AlreadyTerminal NoDurableJob NotSameHostActivation ActivationUnitHeld ActivationUnitUnreadable InternalError DeploymentPipelineRunning ]
   ReconcileRequest.{ ClusterName NodeName DeploymentIdentifier ClosurePath DeploymentTransport NodeObservationSource }
@@ -102,10 +102,10 @@ Signal
   HomeLink.{ UserName HomeLinkPath }
   HomeLinkPath.String
   AppliedReconciliation.{ DeploymentRecord Generation NodeObservation ⟦GenerationIdentifier⟧ DatabaseMarker }
-  RejectedReconciliation.[ Marked.MarkedReconciliationRejection CommitSequenceUnreadable ]
+  RejectedReconciliation.[ MarkedReconciliationRejection CommitSequenceUnreadable ]
   MarkedReconciliationRejection.{ ReconcileRejectionReason Option<NodeObservation> DatabaseMarker }
   ReconcileRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch NotLiveActivation GenerationRecorded DeploymentInFlight ObservationSourceInvalid NodeUnreadable ClosureNotLive InternalError ClosureUnbound DeploymentSuperseded ]
-  LinkReading.[ Closure Other.ObservedPath Unreadable.ObservationFailure ]
+  LinkReading.[ Closure Other.ObservedPath ObservationFailure ]
   ObservedPath.String
   ObservationFailure.String
   NodeObservation.{ RunningSystem SystemProfile BootSelection ⟦HomeObservation⟧ }
@@ -117,4 +117,4 @@ Signal
   FirmwareDefaultEntry.String
   FirmwareOneShotEntry.String
   HomeObservation.{ UserName HomeReading }
-  HomeReading.[ Embedded.ObservedPath NotEmbedded.ObservedPath Unreadable.ObservationFailure ] ]
+  HomeReading.[ Embedded.ObservedPath NotEmbedded.ObservedPath ObservationFailure ] ]

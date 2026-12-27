@@ -1,3 +1,10 @@
+# 0.15.9 — Read microphone setters on the 0.29-compatible line
+
+Embedded Horizon 0.26.0 user definitions carry the new list in host
+submissions and configured defaults. The greeting pairs with the new
+archive; owner request and response positions are otherwise unchanged.
+Use the matching ordinary 0.14.12 contract, daemon and both clients.
+
 # 0.15.7 — Read Horizon UsageBeat
 
 Use Horizon 0.25.2 with ordinary contract 0.14.10. A typed host deployment

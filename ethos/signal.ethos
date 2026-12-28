@@ -1,5 +1,5 @@
 ; Privileged Lojix query and response contract.
-; The imported Horizon 0.26.0 user archive also carries microphone volume setters.
+; The imported Horizon 0.27.0 archive includes cluster HomeRoot and user LocalMounts.
 Signal
 
 [ :horizon_lib:[ HorizonDefinition ] :signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]

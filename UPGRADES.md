@@ -1,3 +1,22 @@
+# 0.17.0 — Move the microphone contract to Signal 20
+
+Use Ethos Zero 54.0.1, Signal 20.0.0, Datom Codec 0.43.0 and Protos 0.38.0
+with Horizon 0.28.1 and ordinary Signal 0.17.0. The Owner declaration
+stays on the 0.15.9 microphone schema, with the microphone setters and the
+systemd-run and bash target tools. `ETHOS` still exposes the authored source.
+
+The generator now supplies `Contracted` and `Greeting` on `Input`. The
+greeting identifies the generated contract, including the imported Horizon
+and ordinary contract digests, instead of digesting only the Owner source.
+This is a wire change: move the daemon and both clients together with the
+matched Owner and ordinary contracts. Do not mix old and new peers.
+The contract mains and Lojix main are apart; whoever lands 7wjg or the
+0.32.0 train brings them together.
+
+The current Datom Codec refuses guillemets around bare strings. Protos
+reports unclosed delimiters by name; structural errors from the old codec
+are not portable archives for the new one.
+
 # 0.15.9 — Read microphone setters on the 0.29-compatible line
 
 Embedded Horizon 0.26.0 user definitions carry the new list in host

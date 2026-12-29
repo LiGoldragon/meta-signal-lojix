@@ -1,7 +1,7 @@
 # meta-signal-lojix architecture
 
-`ethos/signal.ethos` is the structural authority and imports shared ordinary
-Lojix types from `signal-lojix`. Ethos Zero generates all contract types.
+`logos/signal.logos` is the structural authority and imports shared ordinary
+Lojix types from `signal-lojix`. Logos Zero generates all contract types.
 
 `Signalizable`, `ByteViewable`, and `Restorable` own serialization behavior
 and live in `signal`, implemented once for every contract. `Signal<T>`

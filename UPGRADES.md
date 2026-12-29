@@ -1,3 +1,11 @@
+# 0.18.0 — Name the contract language Logos
+
+The declaration is now `logos/signal.logos`, checked with Logos Zero
+55.0.0. Rust users of `meta_signal_lojix::ETHOS` now use
+`meta_signal_lojix::LOGOS` for the same authored source. The generated
+contract, digest, greeting and archive format are unchanged from 0.17.0.
+The matched dependency revisions are unchanged.
+
 # 0.17.0 — Move the microphone contract to Signal 20
 
 Use Ethos Zero 54.0.1, Signal 20.0.0, Datom Codec 0.43.0 and Protos 0.38.0

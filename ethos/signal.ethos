@@ -1,5 +1,5 @@
 ; Privileged Lojix query and response contract.
-; The authored Horizon type carries hardware facts beside the unchanged archive.
+; AuthoredHorizonDefinition uses the out-of-line hardware annex archive of Horizon 0.27.4.
 Signal
 
 [ :horizon_lib:[ AuthoredHorizonDefinition ] :signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]

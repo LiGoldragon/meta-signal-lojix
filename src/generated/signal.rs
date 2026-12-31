@@ -501,6 +501,7 @@ pub enum ArchiveRejectionReason {
     ActivationUnitUnreadable,
     InternalError,
     DeploymentPipelineRunning,
+    NodeUnreachable,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]

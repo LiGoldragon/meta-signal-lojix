@@ -83,7 +83,7 @@ Signal
   AppliedArchive.{ DeploymentRecord DatabaseMarker }
   RejectedArchive.[ Marked.MarkedArchiveRejection CommitSequenceUnreadable ]
   MarkedArchiveRejection.{ ArchiveRejectionReason DatabaseMarker }
-  ArchiveRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch AlreadyTerminal NoDurableJob NotSameHostActivation ActivationUnitHeld ActivationUnitUnreadable InternalError DeploymentPipelineRunning ]
+  ArchiveRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch AlreadyTerminal NoDurableJob NotSameHostActivation ActivationUnitHeld ActivationUnitUnreadable InternalError DeploymentPipelineRunning NodeUnreachable ]
   ReconcileRequest.{ ClusterName NodeName DeploymentIdentifier ClosurePath DeploymentTransport NodeObservationSource }
   NodeObservationSource.{ RunningSystemLink SystemProfileLink BootLoaderDirectory FirmwareVariableDirectory ⟦HomeLink⟧ }
   RunningSystemLink.String

@@ -875,7 +875,7 @@ fn every_output() -> Vec<(&'static str, Output)> {
         (
             "ArchiveRejected",
             Output::ArchiveRejected(RejectedArchive::Marked(MarkedArchiveRejection {
-                archive_rejection_reason: ArchiveRejectionReason::NodeUnknown,
+                archive_rejection_reason: ArchiveRejectionReason::NodeUnreachable,
                 database_marker: marker(),
             })),
         ),
@@ -903,6 +903,55 @@ fn every_output_crosses_fresh_peer_bytes() {
             "{head}"
         );
     }
+}
+
+#[test]
+fn archive_unreachable_requires_the_renewed_owner_greeting() {
+    use signal::{Contracted, Handshake, HandshakeReceipt};
+
+    let source = meta_signal_lojix::ETHOS;
+    let previous = source.replacen(
+        " DeploymentPipelineRunning NodeUnreachable ]",
+        " DeploymentPipelineRunning ]",
+        1,
+    );
+    assert_ne!(previous, source);
+    assert_eq!(
+        Input::receipt(&Handshake::of_source(&previous)),
+        HandshakeReceipt::ContractMismatch(Input::contract_digest())
+    );
+    assert_eq!(
+        Input::receipt(&Input::greeting()),
+        HandshakeReceipt::Greeted(Input::contract_digest())
+    );
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn archive_unreachable_names_the_held_node_refusal_and_its_marker() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use meta_signal_lojix::{ArchiveRejectionReason, MarkedArchiveRejection, RejectedArchive};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let output = Output::ArchiveRejected(RejectedArchive::Marked(MarkedArchiveRejection {
+        archive_rejection_reason: ArchiveRejectionReason::NodeUnreachable,
+        database_marker: marker(),
+    }));
+    let restored = Potential::<Output>::from("ArchiveRejected.Marked.{ NodeUnreachable { 7 13 } }")
+        .actualize(&mut Budget {
+            remaining: 4_096,
+            reader: ReaderBudget::try_from(4_096).expect("bounded reader budget"),
+            depth: 0,
+            maximum_depth: 256,
+        })
+        .expect("read the typed archive refusal");
+    assert_eq!(restored, output);
+    let rendered = restored.datomize(vec![]).protosize().textualize();
+    assert!(
+        rendered.starts_with("ArchiveRejected.Marked."),
+        "{rendered}"
+    );
+    assert!(rendered.contains("NodeUnreachable"), "{rendered}");
 }
 
 #[cfg(feature = "datom")]

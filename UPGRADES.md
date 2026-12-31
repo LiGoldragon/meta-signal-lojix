@@ -1,3 +1,16 @@
+# 0.15.14 — Archive can name an unreachable node
+
+`ArchiveRejected.Marked` can now carry `NodeUnreachable`: the deployment's
+target could not be reached to read its retained activation unit. This is
+not an activation outcome and does not end the held deployment. The new
+reason follows the previous Archive reasons; their positions and the
+request positions are unchanged.
+
+Use the matched Lojix 0.33.0 daemon and owner client. A 0.15.13 owner peer
+and a 0.15.14 owner peer refuse the crossed greeting as `ContractMismatch`.
+The ordinary Signal is still 0.14.16; its greeting and the Matrix format
+are unchanged.
+
 # 0.15.13 — Fence out superseded proposal readers
 
 The owner greeting names Horizon 0.27.5 actualization: an absent appended

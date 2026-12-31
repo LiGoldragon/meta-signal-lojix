@@ -1,8 +1,8 @@
 ; Privileged Lojix query and response contract.
-; The imported Horizon 0.27.0 archive includes cluster HomeRoot and user LocalMounts.
+; The authored Horizon type carries hardware facts beside the unchanged archive.
 Signal
 
-[ :horizon_lib:[ HorizonDefinition ] :signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
+[ :horizon_lib:[ AuthoredHorizonDefinition ] :signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
 
 [ Configure.LojixNexusConfiguration
   ReverseConfiguration
@@ -40,7 +40,7 @@ Signal
   ReconcileRejected.RejectedReconciliation ]
 
 [ HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
-  ActualizedDeployment.{ HostDeployment Option<HorizonDefinition> }
+  ActualizedDeployment.{ HostDeployment Option<AuthoredHorizonDefinition> }
   ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.HostDeployment Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools Archive.ArchiveRequest Reconcile.ReconcileRequest ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]

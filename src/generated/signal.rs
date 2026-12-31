@@ -36,7 +36,9 @@ pub struct HostDeployment {
 )]
 pub struct ActualizedDeployment {
     pub host_deployment: HostDeployment,
-    pub horizon_definition_option: core::option::Option<horizon_lib::HorizonDefinition>,
+    pub authored_horizon_definition_option: core::option::Option<
+        horizon_lib::AuthoredHorizonDefinition,
+    >,
 }
 #[rustfmt::skip]
 #[derive(rkyv::Archive, rkyv::Serialize, rkyv::Deserialize, Clone, Debug, PartialEq, Eq, Hash)]

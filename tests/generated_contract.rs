@@ -66,7 +66,7 @@ fn deployment_with_secret_reference() -> Input {
             nix_builder_spec_option: None,
             extra_substituter_vector: vec![],
         },
-        horizon_definition_option: Some(minimal_horizon_definition()),
+        authored_horizon_definition_option: Some(minimal_horizon_definition().into()),
     })
 }
 
@@ -367,7 +367,9 @@ fn headroom_in_an_actualized_deployment_crosses_archive_and_datom() {
 }
 
 #[cfg(feature = "datom")]
-fn assert_deployment_crosses_archive_and_datom(definition: horizon_lib::HorizonDefinition) {
+fn assert_deployment_crosses_archive_and_datom(
+    definition: impl Into<horizon_lib::AuthoredHorizonDefinition>,
+) {
     use datom_codec::{Actualizing, Budget, Datomizable, Potential};
     use protos::{Protosizable, ReaderBudget, Textualizable};
 
@@ -394,7 +396,7 @@ fn assert_deployment_crosses_archive_and_datom(definition: horizon_lib::HorizonD
             nix_builder_spec_option: None,
             extra_substituter_vector: vec![],
         },
-        horizon_definition_option: Some(definition),
+        authored_horizon_definition_option: Some(definition.into()),
     });
     let sent = query.signalize().expect("signalize Gold definition");
     let received = Signal::<Input>::from(sent.bytes().to_vec());
@@ -1156,4 +1158,19 @@ fn each_refusal_without_a_readable_commit_sequence_carries_no_marker_in_datom() 
             .expect("restore unreadable commit sequence");
         assert_eq!(restored, output);
     }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn a_hardware_catalogue_crosses_the_owner_signal_as_authored_data() {
+    use horizon_lib::{AuthoredHorizonDefinition, DatomDecoding};
+
+    let definition = AuthoredHorizonDefinition::decode(
+        "{ { [] { fixture.invalid [] } None None Some.{
+               [ { PartName.fixture-gpu [ DecodesH264 ] [] } ]
+               [ { fixture-model [ fixture-gpu ] } ] } }
+           { production.eu [] [] [] [] { Max [] [] [] } None } }",
+    )
+    .expect("hardware-bearing proposal");
+    assert_deployment_crosses_archive_and_datom(definition);
 }

@@ -115,8 +115,8 @@ checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 
 [[package]]
 name = "horizon-lib"
-version = "0.27.0"
-source = "git+https://github.com/LiGoldragon/horizon-rs?rev=18b0880886fcdb7f9b5a55fc4fc24e627fbcf6ce#18b0880886fcdb7f9b5a55fc4fc24e627fbcf6ce"
+version = "0.27.3"
+source = "git+https://github.com/LiGoldragon/horizon-rs?rev=7124ac59fb3071a57c9adcc82391765ca0a907af#7124ac59fb3071a57c9adcc82391765ca0a907af"
 dependencies = [
  "datom-codec",
  "ethos-zero",
@@ -149,7 +149,7 @@ dependencies = [
 
 [[package]]
 name = "meta-signal-lojix"
-version = "0.15.10"
+version = "0.15.11"
 dependencies = [
  "datom-codec",
  "ethos-zero",
@@ -345,8 +345,8 @@ dependencies = [
 
 [[package]]
 name = "signal-lojix"
-version = "0.14.13"
-source = "git+https://github.com/LiGoldragon/signal-lojix?rev=5cca570a52f8b2af723c912a0824bcf702ead2d4#5cca570a52f8b2af723c912a0824bcf702ead2d4"
+version = "0.14.14"
+source = "git+https://github.com/LiGoldragon/signal-lojix?rev=ad185c4f4a1cd1f5d73b189de0506448f4da1341#ad185c4f4a1cd1f5d73b189de0506448f4da1341"
 dependencies = [
  "datom-codec",
  "ethos-zero",

@@ -1,3 +1,22 @@
+# 0.15.13 — Fence out superseded proposal readers
+
+The owner greeting names Horizon 0.27.5 actualization: an absent appended
+hardware position is omitted, and an explicitly written `None` there is
+refused. This changes the greeting even though the owner request positions
+and archive layout are unchanged from 0.15.12. Otherwise a 0.15.12 peer
+could actualize the misread six-field proposal before sending it. Use the
+matched Lojix 0.32.2 or 0.32.3 daemon and owner client, with ordinary Signal
+0.14.16. Crossed owner peers refuse at the greeting as `ContractMismatch`;
+the ordinary greeting does not change.
+
+# 0.15.12 — Carry the authored hardware annex
+
+The owner greeting identifies the Horizon 0.27.4 authored definition with
+its out-of-line hardware annex. It does not greet with the owner contract
+of Lojix 0.32.0. This is the matched owner contract for Lojix 0.32.1 and
+ordinary Signal 0.14.15. Use 0.15.13 and its matched readers for renewal:
+0.15.12 does not fence out the old six-field misreading.
+
 # 0.15.10 — Read the matched Horizon LocalMounts shape
 
 Horizon 0.27.0 carries cluster HomeRoot and ordered user LocalMounts in

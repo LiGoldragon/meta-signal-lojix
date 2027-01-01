@@ -1,3 +1,12 @@
+# 0.15.15 — Renew the owner pair for Horizon 0.28.0
+
+Deploy still has one position in the owner contract. Its authored proposal
+now boxes hardware facts and optional work memory budgets together. Even a
+proposal without budgets must come from the matched client. The contract
+source names the new annex so that a 0.15.14 peer is refused at the greeting,
+before a request is read. Renew client and daemon together while idle.
+The ordinary contract and the durable base Horizon definition do not change.
+
 # 0.15.14 — Archive can name an unreachable node
 
 `ArchiveRejected.Marked` can now carry `NodeUnreachable`: the deployment's

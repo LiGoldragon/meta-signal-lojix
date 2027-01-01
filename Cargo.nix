@@ -427,7 +427,7 @@ rec {
           "serde" = [ "dep:serde_core" "dep:serde" ];
         };
       };
-      "horizon-lib" = rec {
+      "horizon-lib 0.27.5" = rec {
         crateName = "horizon-lib";
         version = "0.27.5";
         edition = "2024";
@@ -436,6 +436,56 @@ rec {
           url = "https://github.com/LiGoldragon/horizon-rs";
           rev = "337124d9cb0f85ca468294cb8a097cd9b6bb7b2c";
           sha256 = "1zspvfz3q9mn6ki4iijg7q636g9miis1hylbndz1xwqd56fnld2x";
+        };
+        libName = "horizon_lib";
+        dependencies = [
+          {
+            name = "datom-codec";
+            packageId = "datom-codec";
+            features = [ "rkyv" ];
+          }
+          {
+            name = "protos";
+            packageId = "protos";
+            optional = true;
+          }
+          {
+            name = "rkyv";
+            packageId = "rkyv";
+            usesDefaultFeatures = false;
+            features = [ "std" "bytecheck" "little_endian" "pointer_width_32" "unaligned" ];
+          }
+          {
+            name = "serde";
+            packageId = "serde";
+            features = [ "derive" ];
+          }
+          {
+            name = "thiserror";
+            packageId = "thiserror";
+          }
+        ];
+        buildDependencies = [
+          {
+            name = "ethos-zero";
+            packageId = "ethos-zero";
+          }
+        ];
+        features = {
+          "datom" = [ "dep:protos" ];
+          "default" = [ "datom" ];
+        };
+        resolvedDefaultFeatures = [ "datom" ];
+      };
+      "horizon-lib 0.28.0" = rec {
+        crateName = "horizon-lib";
+        version = "0.28.0";
+        edition = "2024";
+        workspace_member = null;
+        src = pkgs.fetchgit {
+          url = "https://github.com/LiGoldragon/horizon-rs";
+          rev = "92041dc071487abba7de7cba6b587a51e0e91f72";
+          sha256 = "0kg6phb0xv77jcnv41q2v8rl43dykbndl96kb3l47b58xarlfa0s";
         };
         libName = "horizon_lib";
         dependencies = [
@@ -540,7 +590,7 @@ rec {
       };
       "meta-signal-lojix" = rec {
         crateName = "meta-signal-lojix";
-        version = "0.15.14";
+        version = "0.15.15";
         edition = "2024";
         src = lib.cleanSourceWith { filter = sourceFilter;  src = ./.; };
         libName = "meta_signal_lojix";
@@ -552,7 +602,7 @@ rec {
           }
           {
             name = "horizon-lib";
-            packageId = "horizon-lib";
+            packageId = "horizon-lib 0.28.0";
             rename = "horizon-lib";
             usesDefaultFeatures = false;
           }
@@ -1158,7 +1208,7 @@ rec {
           }
           {
             name = "horizon-lib";
-            packageId = "horizon-lib";
+            packageId = "horizon-lib 0.27.5";
             usesDefaultFeatures = false;
           }
           {

@@ -1223,3 +1223,18 @@ fn a_hardware_catalogue_crosses_the_owner_signal_as_authored_data() {
     .expect("hardware-bearing proposal");
     assert_deployment_crosses_archive_and_datom(definition);
 }
+
+#[test]
+fn previous_owner_is_refused_before_reading_the_changed_proposal_archive() {
+    use signal::{Contracted, HandshakeReceipt};
+
+    struct PreviousOwner;
+    impl Contracted for PreviousOwner {
+        const CONTRACT_SOURCE: &'static str = include_str!("fixtures/owner-0.15.14.ethos");
+    }
+
+    assert_eq!(
+        Input::receipt(&PreviousOwner::greeting()),
+        HandshakeReceipt::ContractMismatch(Input::contract_digest())
+    );
+}

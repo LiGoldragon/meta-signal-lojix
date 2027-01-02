@@ -66,7 +66,7 @@ fn deployment_with_secret_reference() -> Input {
             nix_builder_spec_option: None,
             extra_substituter_vector: vec![],
         },
-        horizon_definition_option: Some(minimal_horizon_definition()),
+        authored_horizon_definition_option: Some(minimal_horizon_definition().into()),
     })
 }
 
@@ -166,6 +166,7 @@ fn minimal_horizon_definition() -> horizon_lib::HorizonDefinition {
                 node_trust_entry_vector: vec![],
                 user_trust_entry_vector: vec![],
             },
+            home_root_option: None,
         },
     }
 }
@@ -293,8 +294,10 @@ fn peer_bytes_restore_gold_opencode_testing_decimal_location() {
 
 #[cfg(feature = "datom")]
 #[test]
-fn a_user_key_carrying_agent_stack_stable_codex_and_usage_beat_crosses_archive_and_datom() {
+fn user_capabilities_microphone_setters_and_local_mounts_cross_archive_and_datom() {
     let mut definition = minimal_horizon_definition();
+    definition.cluster_definition.home_root_option =
+        Some(horizon_lib::HomeRoot("/fixture/homes".into()));
     definition.cluster_definition.users = horizon_lib::Users(vec![horizon_lib::UserDefinition {
         user_name: horizon_lib::UserName("li".into()),
         user_role: horizon_lib::UserRole::Code,
@@ -316,6 +319,23 @@ fn a_user_key_carrying_agent_stack_stable_codex_and_usage_beat_crosses_archive_a
         editor_option: Some(horizon_lib::Editor::Emacs),
         text_size_option: Some(horizon_lib::TextSize::Large),
         synchronization_vector: vec![],
+        microphone_volume_setters: horizon_lib::MicrophoneVolumeSetters(vec![
+            horizon_lib::ProgramName("fixture-mixer".into()),
+        ]),
+        local_mounts: horizon_lib::LocalMounts(vec![
+            horizon_lib::LocalMount {
+                source: horizon_lib::Source(horizon_lib::HomePath("fixture-source".into())),
+                destination: horizon_lib::Destination(horizon_lib::HomePath("fixture-dest".into())),
+                access: horizon_lib::Access::ReadOnly,
+            },
+            horizon_lib::LocalMount {
+                source: horizon_lib::Source(horizon_lib::HomePath("fixture-work".into())),
+                destination: horizon_lib::Destination(horizon_lib::HomePath(
+                    "fixture-target".into(),
+                )),
+                access: horizon_lib::Access::ReadWrite,
+            },
+        ]),
     }]);
     assert_deployment_crosses_archive_and_datom(definition);
 }
@@ -350,7 +370,9 @@ fn headroom_in_an_actualized_deployment_crosses_archive_and_datom() {
 }
 
 #[cfg(feature = "datom")]
-fn assert_deployment_crosses_archive_and_datom(definition: horizon_lib::HorizonDefinition) {
+fn assert_deployment_crosses_archive_and_datom(
+    definition: impl Into<horizon_lib::AuthoredHorizonDefinition>,
+) {
     use datom_codec::{Actualizing, Budget, Datomizable, Potential};
     use protos::{Protosizable, ReaderBudget, Textualizable};
 
@@ -377,7 +399,7 @@ fn assert_deployment_crosses_archive_and_datom(definition: horizon_lib::HorizonD
             nix_builder_spec_option: None,
             extra_substituter_vector: vec![],
         },
-        horizon_definition_option: Some(definition),
+        authored_horizon_definition_option: Some(definition.into()),
     });
     let sent = query.signalize().expect("signalize Gold definition");
     let received = Signal::<Input>::from(sent.bytes().to_vec());
@@ -605,6 +627,8 @@ fn horizon_0_25_media_center_and_home_root_cross_owner_archive_and_datom() {
         editor_option: Some(horizon_lib::Editor::Emacs),
         text_size_option: Some(horizon_lib::TextSize::Large),
         synchronization_vector: Vec::new(),
+        microphone_volume_setters: horizon_lib::MicrophoneVolumeSetters(vec![]),
+        local_mounts: horizon_lib::LocalMounts(vec![]),
     }]);
     assert_deployment_crosses_archive_and_datom(definition);
 }
@@ -705,7 +729,6 @@ fn generation() -> signal_lojix::Generation {
         deployment_identifier: signal_lojix::DeploymentIdentifier(311),
         cluster_name: signal_lojix::ClusterName("production.eu".into()),
         node_name: signal_lojix::NodeName("node-a".into()),
-        deployment_environment: signal_lojix::DeploymentEnvironment::HostEnvironment,
         generation_artifact: signal_lojix::GenerationArtifact::CompleteHost,
         activation_effect: signal_lojix::ActivationEffect::LiveActivation,
         generation_slot: signal_lojix::GenerationSlot::Current,
@@ -800,11 +823,6 @@ fn every_output() -> Vec<(&'static str, Output)> {
         ),
         ("Archived", Output::Archived(applied_archive())),
         ("Reconciled", Output::Reconciled(applied_reconciliation())),
-        ("TargetLayoutSet", Output::TargetLayoutSet(target_layout())),
-        (
-            "TargetLayoutRead",
-            Output::TargetLayoutRead(target_layout()),
-        ),
         (
             "ConfigurationRejected",
             Output::ConfigurationRejected(signal_lojix::ConfigurationRejection {
@@ -866,7 +884,7 @@ fn every_output() -> Vec<(&'static str, Output)> {
         (
             "ArchiveRejected",
             Output::ArchiveRejected(RejectedArchive::Marked(MarkedArchiveRejection {
-                archive_rejection_reason: ArchiveRejectionReason::NodeUnknown,
+                archive_rejection_reason: ArchiveRejectionReason::NodeUnreachable,
                 database_marker: marker(),
             })),
         ),
@@ -879,12 +897,6 @@ fn every_output() -> Vec<(&'static str, Output)> {
                     database_marker: marker(),
                 },
             )),
-        ),
-        (
-            "TargetLayoutRejected",
-            Output::TargetLayoutRejected(
-                meta_signal_lojix::TargetLayoutRejectionReason::StoreUnreadable,
-            ),
         ),
     ]
 }
@@ -900,6 +912,55 @@ fn every_output_crosses_fresh_peer_bytes() {
             "{head}"
         );
     }
+}
+
+#[test]
+fn archive_unreachable_requires_the_renewed_owner_greeting() {
+    use signal::{Contracted, Handshake, HandshakeReceipt};
+
+    let source = meta_signal_lojix::ETHOS;
+    let previous = source.replacen(
+        " DeploymentPipelineRunning NodeUnreachable ]",
+        " DeploymentPipelineRunning ]",
+        1,
+    );
+    assert_ne!(previous, source);
+    assert_eq!(
+        Input::receipt(&Handshake::of_source(&previous)),
+        HandshakeReceipt::ContractMismatch(Input::contract_digest())
+    );
+    assert_eq!(
+        Input::receipt(&Input::greeting()),
+        HandshakeReceipt::Greeted(Input::contract_digest())
+    );
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn archive_unreachable_names_the_held_node_refusal_and_its_marker() {
+    use datom_codec::{Actualizing, Budget, Datomizable, Potential};
+    use meta_signal_lojix::{ArchiveRejectionReason, MarkedArchiveRejection, RejectedArchive};
+    use protos::{Protosizable, ReaderBudget, Textualizable};
+
+    let output = Output::ArchiveRejected(RejectedArchive::Marked(MarkedArchiveRejection {
+        archive_rejection_reason: ArchiveRejectionReason::NodeUnreachable,
+        database_marker: marker(),
+    }));
+    let restored = Potential::<Output>::from("ArchiveRejected.Marked.{ NodeUnreachable { 7 13 } }")
+        .actualize(&mut Budget {
+            remaining: 4_096,
+            reader: ReaderBudget::try_from(4_096).expect("bounded reader budget"),
+            depth: 0,
+            maximum_depth: 256,
+        })
+        .expect("read the typed archive refusal");
+    assert_eq!(restored, output);
+    let rendered = restored.datomize(vec![]).protosize().textualize();
+    assert!(
+        rendered.starts_with("ArchiveRejected.Marked."),
+        "{rendered}"
+    );
+    assert!(rendered.contains("NodeUnreachable"), "{rendered}");
 }
 
 #[cfg(feature = "datom")]
@@ -1015,17 +1076,6 @@ impl meta_signal_lojix::Answering for AcceptingNexus {
     ) -> Result<meta_signal_lojix::AppliedReconciliation, Output> {
         Ok(applied_reconciliation())
     }
-
-    fn set_target_layout(
-        &self,
-        layout: &meta_signal_lojix::TargetLayout,
-    ) -> Result<meta_signal_lojix::TargetLayout, Output> {
-        Ok(layout.clone())
-    }
-
-    fn read_target_layout(&self) -> Result<meta_signal_lojix::TargetLayout, Output> {
-        Ok(target_layout())
-    }
 }
 
 #[test]
@@ -1086,8 +1136,6 @@ fn the_nth_output_answers_the_nth_input() {
                 home_link_vector: vec![],
             },
         }),
-        Input::SetTargetLayout(target_layout()),
-        Input::ReadTargetLayout,
     ];
     let answers: Vec<Output> = every_output()
         .into_iter()
@@ -1176,17 +1224,9 @@ fn each_refusal_without_a_readable_commit_sequence_carries_no_marker_in_datom() 
     }
 }
 
-fn target_layout() -> meta_signal_lojix::TargetLayout {
-    meta_signal_lojix::TargetLayout {
-        home_activations_path_option: Some(meta_signal_lojix::HomeActivationsPath(
-            "etc/embedded/home-activations.datom".into(),
-        )),
-    }
-}
-
 #[cfg(feature = "datom")]
 #[test]
-fn the_owner_client_reads_target_layout_and_the_three_home_tools() {
+fn the_owner_client_reads_the_three_additional_target_tools() {
     use datom_codec::{Actualizing, Budget, Potential};
     use meta_signal_lojix::{
         ClientQuery, NixEnvPath, RunuserPath, SystemctlPath, TargetToolSetting,
@@ -1203,11 +1243,6 @@ fn the_owner_client_reads_target_layout_and_the_three_home_tools() {
             })
             .unwrap()
     };
-    assert_eq!(
-        read("SetTargetLayout.{ Some.etc/embedded/home-activations.datom }"),
-        ClientQuery::SetTargetLayout(target_layout())
-    );
-    assert_eq!(read("ReadTargetLayout"), ClientQuery::ReadTargetLayout);
     for (text, setting) in [
         (
             "SetTargetTool.Systemctl./owner/bin/systemctl",
@@ -1224,4 +1259,48 @@ fn the_owner_client_reads_target_layout_and_the_three_home_tools() {
     ] {
         assert_eq!(read(text), ClientQuery::SetTargetTool(setting));
     }
+}
+
+#[cfg(feature = "datom")]
+#[test]
+fn a_hardware_catalogue_crosses_the_owner_signal_as_authored_data() {
+    use horizon_lib::{AuthoredHorizonDefinition, DatomDecoding};
+
+    let definition = AuthoredHorizonDefinition::decode(
+        "{ { [] { fixture.invalid [] } None None Some.{
+               [ { PartName.fixture-gpu [ DecodesH264 ] [] } ]
+               [ { fixture-model [ fixture-gpu ] } ] } }
+           { production.eu [] [] [] [] { Max [] [] [] } None } }",
+    )
+    .expect("hardware-bearing proposal");
+    assert_deployment_crosses_archive_and_datom(definition);
+}
+
+#[test]
+fn previous_owner_is_refused_before_reading_the_changed_proposal_archive() {
+    use signal::{Contracted, HandshakeReceipt};
+
+    struct PreviousOwner;
+    impl Contracted for PreviousOwner {
+        const CONTRACT_SOURCE: &'static str = include_str!("fixtures/owner-0.15.14.ethos");
+    }
+
+    struct ServingOwner;
+    impl Contracted for ServingOwner {
+        const CONTRACT_SOURCE: &'static str = include_str!("fixtures/owner-0.15.15.ethos");
+    }
+    struct LayoutOwner;
+    impl Contracted for LayoutOwner {
+        const CONTRACT_SOURCE: &'static str = include_str!("fixtures/owner-0.15.8.ethos");
+    }
+    for greeting in [ServingOwner::greeting(), LayoutOwner::greeting()] {
+        assert_eq!(
+            Input::receipt(&greeting),
+            HandshakeReceipt::ContractMismatch(Input::contract_digest())
+        );
+    }
+    assert_eq!(
+        Input::receipt(&PreviousOwner::greeting()),
+        HandshakeReceipt::ContractMismatch(Input::contract_digest())
+    );
 }

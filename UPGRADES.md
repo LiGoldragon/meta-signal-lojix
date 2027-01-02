@@ -1,3 +1,69 @@
+# 0.15.16 — Join the five target tools and authored deployments
+
+Renew the owner client and daemon together. The five tool positions come
+from 0.15.8. Hardware and budget projections and the NodeUnreachable archive
+answer come from 0.15.15. Ordinary Signal remains 0.14.16. Both earlier
+owner greetings are refused before reading the changed record.
+
+The Home roster declaration remains in the history at
+[0.15.8](https://github.com/LiGoldragon/meta-signal-lojix/commit/b2ade8d).
+The host-only reader does not execute a roster or offer its layout settings.
+
+# 0.15.15 — Renew the owner pair for Horizon 0.28.0
+
+Deploy still has one position in the owner contract. Its authored proposal
+now boxes hardware facts and optional work memory budgets together. Even a
+proposal without budgets must come from the matched client. The contract
+source names the new annex so that a 0.15.14 peer is refused at the greeting,
+before a request is read. Renew client and daemon together while idle.
+The ordinary contract and the durable base Horizon definition do not change.
+
+# 0.15.14 — Archive can name an unreachable node
+
+`ArchiveRejected.Marked` can now carry `NodeUnreachable`: the deployment's
+target could not be reached to read its retained activation unit. This is
+not an activation outcome and does not end the held deployment. The new
+reason follows the previous Archive reasons; their positions and the
+request positions are unchanged.
+
+Use the matched Lojix 0.33.0 daemon and owner client. A 0.15.13 owner peer
+and a 0.15.14 owner peer refuse the crossed greeting as `ContractMismatch`.
+The ordinary Signal is still 0.14.16; its greeting and the Matrix format
+are unchanged.
+
+# 0.15.13 — Fence out superseded proposal readers
+
+The owner greeting names Horizon 0.27.5 actualization: an absent appended
+hardware position is omitted, and an explicitly written `None` there is
+refused. This changes the greeting even though the owner request positions
+and archive layout are unchanged from 0.15.12. Otherwise a 0.15.12 peer
+could actualize the misread six-field proposal before sending it. Use the
+matched Lojix 0.32.2 or 0.32.3 daemon and owner client, with ordinary Signal
+0.14.16. Crossed owner peers refuse at the greeting as `ContractMismatch`;
+the ordinary greeting does not change.
+
+# 0.15.12 — Carry the authored hardware annex
+
+The owner greeting identifies the Horizon 0.27.4 authored definition with
+its out-of-line hardware annex. It does not greet with the owner contract
+of Lojix 0.32.0. This is the matched owner contract for Lojix 0.32.1 and
+ordinary Signal 0.14.15. Use 0.15.13 and its matched readers for renewal:
+0.15.12 does not fence out the old six-field misreading.
+
+# 0.15.10 — Read the matched Horizon LocalMounts shape
+
+Horizon 0.27.0 carries cluster HomeRoot and ordered user LocalMounts in
+actualized host deployments and configured test defaults. The new greeting identifies this
+archive; authored protocol positions outside Horizon are unchanged.
+Use the matched ordinary 0.14.13 contract, daemon and both clients.
+
+# 0.15.9 — Read microphone setters on the 0.29-compatible line
+
+Embedded Horizon 0.26.0 user definitions carry the new list in host
+submissions and configured defaults. The greeting pairs with the new
+archive; owner request and response positions are otherwise unchanged.
+Use the matching ordinary 0.14.12 contract, daemon and both clients.
+
 # 0.15.8 — Declare target tools and Home roster layout
 
 The owner selects the target paths for systemctl, runuser and nix-env

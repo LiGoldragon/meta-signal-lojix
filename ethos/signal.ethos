@@ -1,7 +1,9 @@
 ; Privileged Lojix query and response contract.
+; AuthoredHorizonDefinition uses the boxed hardware and work memory budget annex of Horizon 0.28.0.
+; Owner proposal actualization must refuse written None in an appended hardware position.
 Signal
 
-[ :horizon_lib:[ HorizonDefinition ] :signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
+[ :horizon_lib:[ AuthoredHorizonDefinition ] :signal_lojix:[ GenerationIdentifier ProposalSource SecretsInput NodeName DeploymentRecord HostDeployAction PinLabel GenerationSlot TestRunIdentifier HostComposition DatabaseMarker UserName NixBuilderSpec DeploymentInputMode DeploymentTransport TestExecutionProfile HostSelection DeploymentOutputSelector TestMode SourceRevisionPolicy ClusterName DeploymentIdentifier FlakeReference LojixNexusConfiguration ConfigurationReceipt ConfigurationRejection ClosurePath Generation ] ]
 
 [ Configure.LojixNexusConfiguration
   ReverseConfiguration
@@ -13,9 +15,7 @@ Signal
   SetTargetTool.TargetToolSetting
   ReadTargetTools
   Archive.ArchiveRequest
-  Reconcile.ReconcileRequest
-  SetTargetLayout.TargetLayout
-  ReadTargetLayout ]
+  Reconcile.ReconcileRequest ]
 
 [ Configured.ConfigurationReceipt
   ConfigurationReversed.ConfigurationReceipt
@@ -28,8 +28,6 @@ Signal
   TargetToolsRead.TargetTools
   Archived.AppliedArchive
   Reconciled.AppliedReconciliation
-  TargetLayoutSet.TargetLayout
-  TargetLayoutRead.TargetLayout
   ConfigurationRejected.ConfigurationRejection
   PinRejected.RejectedPin
   DeployRejected.RejectedDeploy
@@ -40,12 +38,11 @@ Signal
   RetireRejected.RejectedRetire
   TargetToolsRejected.TargetToolsRejectionReason
   ArchiveRejected.RejectedArchive
-  ReconcileRejected.RejectedReconciliation
-  TargetLayoutRejected.TargetLayoutRejectionReason ]
+  ReconcileRejected.RejectedReconciliation ]
 
 [ HostDeployment.{ ClusterName NodeName HostComposition ProposalSource SecretsInput FlakeReference DeploymentTransport DeploymentInputMode DeploymentOutputSelector HostDeployAction SourceRevisionPolicy Option<NixBuilderSpec> ⟦ExtraSubstituter⟧ }
-  ActualizedDeployment.{ HostDeployment Option<HorizonDefinition> }
-  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.HostDeployment Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools Archive.ArchiveRequest Reconcile.ReconcileRequest SetTargetLayout.TargetLayout ReadTargetLayout ]
+  ActualizedDeployment.{ HostDeployment Option<AuthoredHorizonDefinition> }
+  ClientQuery.[ Configure.LojixNexusConfiguration ReverseConfiguration Retire.RetirementRequest Pin.PinRequest Deploy.HostDeployment Test.TestRequest Unpin.UnpinRequest SetTargetTool.TargetToolSetting ReadTargetTools Archive.ArchiveRequest Reconcile.ReconcileRequest ]
   AppliedPin.{ GenerationIdentifier PinLabel GenerationSlot GenerationSlot DatabaseMarker }
   PinRejectionReason.[ PinSlotExhausted InternalError NodeUnknown PinLabelInUse GenerationUnknown EnvironmentRetirementInFlight ]
   NodeSelection.[ All Nodes.⟦NodeName⟧ ]
@@ -85,14 +82,11 @@ Signal
   TargetToolSetting.[ SystemdRun.SystemdRunPath Bash.BashPath Systemctl.SystemctlPath Runuser.RunuserPath NixEnv.NixEnvPath ]
   TargetTools.{ Option<SystemdRunPath> Option<BashPath> Option<SystemctlPath> Option<RunuserPath> Option<NixEnvPath> }
   TargetToolsRejectionReason.[ StoreUnwritable StoreUnreadable ]
-  HomeActivationsPath.String
-  TargetLayout.{ Option<HomeActivationsPath> }
-  TargetLayoutRejectionReason.[ StoreUnwritable StoreUnreadable ]
   ArchiveRequest.{ ClusterName NodeName DeploymentIdentifier }
   AppliedArchive.{ DeploymentRecord DatabaseMarker }
   RejectedArchive.[ Marked.MarkedArchiveRejection CommitSequenceUnreadable ]
   MarkedArchiveRejection.{ ArchiveRejectionReason DatabaseMarker }
-  ArchiveRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch AlreadyTerminal NoDurableJob NotSameHostActivation ActivationUnitHeld ActivationUnitUnreadable InternalError DeploymentPipelineRunning ]
+  ArchiveRejectionReason.[ NodeUnknown DeploymentUnknown NodeMismatch AlreadyTerminal NoDurableJob NotSameHostActivation ActivationUnitHeld ActivationUnitUnreadable InternalError DeploymentPipelineRunning NodeUnreachable ]
   ReconcileRequest.{ ClusterName NodeName DeploymentIdentifier ClosurePath DeploymentTransport NodeObservationSource }
   NodeObservationSource.{ RunningSystemLink SystemProfileLink BootLoaderDirectory FirmwareVariableDirectory ⟦HomeLink⟧ }
   RunningSystemLink.String
